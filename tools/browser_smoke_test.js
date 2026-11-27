@@ -180,6 +180,9 @@ async function controlChecks(page) {
     await api(`/staff/${id}/status`, { status: "BUSY" });
   await page.goto(ORIGIN, { waitUntil: "networkidle" });
   if (process.env.API_TOKEN) {
+    await page.locator("#demo-section").evaluate((element) => {
+      element.open = true;
+    });
     await page.locator(".access-panel summary").click();
     await page.locator("#access-token").fill(process.env.API_TOKEN);
     await page.locator("#access-form button").click();
@@ -257,6 +260,9 @@ async function controlChecks(page) {
   await publish("B01", "CSAT", { rating: "SATISFIED", gesture: "short" });
   passed("MQTT ARRIVED enables UI DONE; resolved ticket leaves active queue");
 
+  await page.locator("#demo-section").evaluate((element) => {
+    element.open = true;
+  });
   await page.locator("#clock-datetime").fill("2026-10-09T17:45");
   await page.locator("#clock-speed").selectOption("60");
   await page.locator("#clock-form button").click();

@@ -27,3 +27,5 @@ vision/models/
 repomix-output.xml
 sim.*.log
 nr.*.log
+
+node-red/data/photos/

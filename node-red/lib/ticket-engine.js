@@ -294,6 +294,8 @@ class TicketEngine {
         zone: e.zone,
         intent: e.intent,
         source: "BUTTON",
+        photo: this.config.phoneCamera?.url ? { status: "PENDING", captured_at: null } : null,
+        ai_note: null,
         state: "PENDING",
         priority: 0,
         queue_rank: 0,

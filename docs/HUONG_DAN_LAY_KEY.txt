@@ -1,0 +1,80 @@
+HƯỚNG DẪN LẤY KEY CHO TÍNH NĂNG CAMERA ĐIỆN THOẠI + TELEGRAM + GEMINI
+=====================================================================
+
+KHÔNG dán key vào file này và KHÔNG gửi key vào chat.
+Ghi tất cả giá trị vào file node-red/.env (file này đã nằm trong .gitignore,
+không bị commit). Claude chỉ kiểm tra biến đã có giá trị hay chưa, không in ra.
+
+Khi làm xong, ghi "XONG" vào mục 5 ở cuối file này.
+
+
+1. TELEGRAM BOT (bắt buộc để gửi ảnh)
+-------------------------------------
+a) Mở Telegram, tìm @BotFather, gửi /newbot.
+b) Đặt tên bot, ví dụ "IoT58 Support Bot", rồi username kết thúc bằng "bot",
+   ví dụ iot58_n20_support_bot.
+c) BotFather trả về token dạng 123456789:AAxxxxxxxx...
+   -> ghi vào .env:  TELEGRAM_BOT_TOKEN=<token>
+
+d) Lấy chat ID của từng người (quản lý + 3 nhân viên NV01/NV02/NV03):
+   - Mỗi người mở bot vừa tạo và bấm Start (hoặc gửi /start).
+   - Trên MÁY CỦA BẠN, mở trình duyệt vào:
+       https://api.telegram.org/bot<TOKEN>/getUpdates
+     (thay <TOKEN> bằng token. Không chụp màn hình, không gửi link này cho ai.)
+   - Tìm "chat":{"id": 123456789, ...} ứng với tên từng người.
+   -> ghi vào .env:
+        TELEGRAM_MANAGER_CHAT_ID=<id quản lý>
+        TELEGRAM_NV01_CHAT_ID=<id người đóng vai An>
+        TELEGRAM_NV02_CHAT_ID=<id người đóng vai Bình>
+        TELEGRAM_NV03_CHAT_ID=<id người đóng vai Chi>
+   Ít người thì 1 người có thể giữ nhiều vai (dùng cùng 1 id).
+
+e) Group nhân viên (để nhận cảnh báo L1 và ảnh):
+   - Tạo group Telegram, thêm bot vào group.
+   - Gửi 1 tin nhắn bất kỳ trong group, mở lại link getUpdates ở trên.
+   - Chat ID của group là số ÂM, ví dụ -1001234567890.
+   -> ghi vào .env:  TELEGRAM_GROUP_CHAT_ID=<id group>
+   Nếu getUpdates không thấy tin của group: BotFather -> /setprivacy ->
+   chọn bot -> Disable, rồi gửi lại tin trong group.
+
+
+2. CAMERA ĐIỆN THOẠI ANDROID (bắt buộc)
+---------------------------------------
+a) Cài app "IP Webcam" (tác giả Pavel Khlebovich) từ Google Play.
+b) Điện thoại và laptop chạy Node-RED phải cùng một mạng Wi-Fi.
+   Wi-Fi trường/quán có thể chặn máy nói chuyện với nhau -> dùng hotspot
+   điện thoại hoặc router riêng.
+c) Trong app: kéo xuống cuối, bấm "Start server".
+   Màn hình hiện địa chỉ dạng http://192.168.1.23:8080
+d) Kiểm tra trên laptop: mở http://192.168.1.23:8080/shot.jpg
+   -> phải thấy 1 tấm ảnh.
+e) Nên đặt mật khẩu: trong app -> Local broadcasting -> Login/password.
+   -> ghi vào .env:
+        PHONE_CAMERA_URL=http://192.168.1.23:8080/shot.jpg
+        PHONE_CAMERA_USER=<user, để trống nếu không đặt>
+        PHONE_CAMERA_PASSWORD=<mật khẩu, để trống nếu không đặt>
+f) Đặt điện thoại hướng vào BÀN/QUẦY gọi hỗ trợ, cắm sạc, tắt khóa màn hình
+   (app có tùy chọn giữ màn hình sáng).
+   IP có thể đổi mỗi lần vào mạng -> kiểm tra lại trước buổi demo.
+
+
+3. GEMINI API KEY (tùy chọn, làm sau cùng)
+------------------------------------------
+a) Vào https://aistudio.google.com/apikey bằng tài khoản Google của nhóm.
+b) Bấm "Create API key".
+   -> ghi vào .env:  GEMINI_API_KEY=<key>
+c) Lưu ý: gói miễn phí có thể dùng dữ liệu gửi lên để cải thiện dịch vụ
+   của Google. Chỉ chụp người đã đồng ý / dùng vật mẫu khi demo.
+
+
+4. VIỆC KHÁC
+------------
+- Thông báo cho người được chụp (biển "Khu vực có camera" tại bàn).
+- Không commit file .env, không đưa token vào slide/báo cáo/video.
+
+
+5. TRẠNG THÁI (ghi "XONG" hoặc "BỎ QUA")
+----------------------------------------
+Telegram bot + chat ID :
+Camera điện thoại      :
+Gemini (tùy chọn)      :

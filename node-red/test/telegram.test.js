@@ -133,13 +133,88 @@ test("manager allowlisted chat can override DONE after physical ARRIVED", async 
   assert.equal(calls.at(-1).payload.show_alert, false);
 });
 
-function photoFixture(env={}, reject=false) {
- const c=loadConfig({TELEGRAM_BOT_TOKEN:'TEST',TELEGRAM_GROUP_CHAT_ID:'-200',TELEGRAM_MANAGER_CHAT_ID:'100',...env}),e=new TicketEngine(c),calls=[];
- const telegram=new Telegram(c,e,{fetchImpl:async(url,opts)=>{if(reject)throw Error('TEST secret');calls.push({method:url.split('/').at(-1),body:opts.body,headers:opts.headers});return {ok:true,json:async()=>({ok:true,result:{message_id:77}})};}});
- const ticket={ticket_id:'T-PHOTO',zone:'A',intent:'CONSULTATION',state:'PENDING',created_at:new Date().toISOString(),priority:1};return {telegram,calls,ticket};
+function photoFixture(env = {}, reject = false) {
+  const c = loadConfig({
+      TELEGRAM_BOT_TOKEN: "TEST",
+      TELEGRAM_GROUP_CHAT_ID: "-200",
+      TELEGRAM_MANAGER_CHAT_ID: "100",
+      ...env,
+    }),
+    e = new TicketEngine(c),
+    calls = [];
+  const telegram = new Telegram(c, e, {
+    fetchImpl: async (url, opts) => {
+      if (reject) throw Error("TEST secret");
+      calls.push({
+        method: url.split("/").at(-1),
+        body: opts.body,
+        headers: opts.headers,
+      });
+      return {
+        ok: true,
+        json: async () => ({ ok: true, result: { message_id: 77 } }),
+      };
+    },
+  });
+  const ticket = {
+    ticket_id: "T-PHOTO",
+    zone: "A",
+    intent: "CONSULTATION",
+    state: "PENDING",
+    created_at: new Date().toISOString(),
+    priority: 1,
+  };
+  return { telegram, calls, ticket };
 }
-test('sendTicketPhoto multipart group and ACK',async()=>{const {telegram,calls,ticket}=photoFixture();assert.equal(await telegram.sendTicketPhoto(ticket,Buffer.from([255,216,255])),77);const c=calls[0];assert.equal(c.method,'sendPhoto');assert.ok(c.body instanceof FormData);assert.equal(c.body.get('chat_id'),'-200');assert.equal(c.body.get('photo').name,'T-PHOTO.jpg');assert.match(c.body.get('caption'),/T-PHOTO/);assert.match(c.body.get('reply_markup'),/ack:T-PHOTO/);assert.equal(c.headers,undefined);});
-test('photo fallback manager and text',async()=>{const {telegram,calls,ticket}=photoFixture({TELEGRAM_GROUP_CHAT_ID:''});await telegram.sendTicketPhoto(ticket,null);assert.equal(calls[0].method,'sendMessage');const p=JSON.parse(calls[0].body);assert.equal(p.chat_id,'100');assert.match(p.text,/Không chụp được ảnh/);assert.equal(p.reply_markup.inline_keyboard[0][0].callback_data,'ack:T-PHOTO');});
-test('photo disabled and no chat avoid fetch',async()=>{for(const env of [{TELEGRAM_BOT_TOKEN:''},{TELEGRAM_GROUP_CHAT_ID:'',TELEGRAM_MANAGER_CHAT_ID:''}]){const {telegram,calls,ticket}=photoFixture(env);assert.equal(await telegram.sendTicketPhoto(ticket,null),null);assert.equal(calls.length,0);}});
-test('replyNote replies to photo',async()=>{const {telegram,calls}=photoFixture();await telegram.replyNote(77,'x');const p=JSON.parse(calls[0].body);assert.equal(p.reply_parameters.message_id,77);assert.equal(p.text,'🤖 Gemini: x');});
-test('photo fetch rejection is sanitized',async()=>{const {telegram,ticket}=photoFixture({},true);assert.equal(await telegram.sendTicketPhoto(ticket,Buffer.from('x')),null);assert.ok(telegram.lastError);assert.ok(!telegram.lastError.includes('secret'));});
+test("sendTicketPhoto multipart group and ACK", async () => {
+  const { telegram, calls, ticket } = photoFixture();
+  assert.equal(
+    await telegram.sendTicketPhoto(ticket, Buffer.from([255, 216, 255])),
+    77,
+  );
+  const c = calls[0];
+  assert.equal(c.method, "sendPhoto");
+  assert.ok(c.body instanceof FormData);
+  assert.equal(c.body.get("chat_id"), "-200");
+  assert.equal(c.body.get("photo").name, "T-PHOTO.jpg");
+  assert.match(c.body.get("caption"), /T-PHOTO/);
+  assert.match(c.body.get("reply_markup"), /ack:T-PHOTO/);
+  assert.equal(c.headers, undefined);
+});
+test("photo fallback manager and text", async () => {
+  const { telegram, calls, ticket } = photoFixture({
+    TELEGRAM_GROUP_CHAT_ID: "",
+  });
+  await telegram.sendTicketPhoto(ticket, null);
+  assert.equal(calls[0].method, "sendMessage");
+  const p = JSON.parse(calls[0].body);
+  assert.equal(p.chat_id, "100");
+  assert.match(p.text, /Không chụp được ảnh/);
+  assert.equal(
+    p.reply_markup.inline_keyboard[0][0].callback_data,
+    "ack:T-PHOTO",
+  );
+});
+test("photo disabled and no chat avoid fetch", async () => {
+  for (const env of [
+    { TELEGRAM_BOT_TOKEN: "" },
+    { TELEGRAM_GROUP_CHAT_ID: "", TELEGRAM_MANAGER_CHAT_ID: "" },
+  ]) {
+    const { telegram, calls, ticket } = photoFixture(env);
+    assert.equal(await telegram.sendTicketPhoto(ticket, null), null);
+    assert.equal(calls.length, 0);
+  }
+});
+test("replyNote replies to photo", async () => {
+  const { telegram, calls } = photoFixture();
+  await telegram.replyNote(77, "x");
+  const p = JSON.parse(calls[0].body);
+  assert.equal(p.reply_parameters.message_id, 77);
+  assert.equal(p.text, "🤖 Gemini: x");
+});
+test("photo fetch rejection is sanitized", async () => {
+  const { telegram, ticket } = photoFixture({}, true);
+  assert.equal(await telegram.sendTicketPhoto(ticket, Buffer.from("x")), null);
+  assert.ok(telegram.lastError);
+  assert.ok(!telegram.lastError.includes("secret"));
+});

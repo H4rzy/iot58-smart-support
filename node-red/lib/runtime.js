@@ -48,15 +48,22 @@ class Runtime {
     });
     for (const ticket of this.engine.state.tickets) {
       if (ticket.photo?.status === "PENDING") {
-        ticket.photo = {status: "FAILED", captured_at: null, error: "INTERRUPTED"};
+        ticket.photo = {
+          status: "FAILED",
+          captured_at: null,
+          error: "INTERRUPTED",
+        };
         this.engine.dirty = true;
       }
     }
-    this.telegram = new Telegram(config, this.engine, {fetchImpl});
-    this.camera = new PhoneCamera(config, {fetchImpl});
-    this.photos = new PhotoStore(path.join(config.dataDir, "photos"), config.photoMaxFiles);
-    this.gemini = new Gemini(config, {fetchImpl});
-    this.cameraHealth = {last_ok_at: null, last_error: null};
+    this.telegram = new Telegram(config, this.engine, { fetchImpl });
+    this.camera = new PhoneCamera(config, { fetchImpl });
+    this.photos = new PhotoStore(
+      path.join(config.dataDir, "photos"),
+      config.photoMaxFiles,
+    );
+    this.gemini = new Gemini(config, { fetchImpl });
+    this.cameraHealth = { last_ok_at: null, last_error: null };
     this.capturing = new Set();
     this.mqtt = { connected: false };
     this.rateLimits = new Map();
@@ -69,7 +76,8 @@ class Runtime {
       const count = this.engine.state.tickets.length;
       const result = this.engine.ingest(msg.topic, msg.payload);
       this.persist(true);
-      for (const ticket of this.engine.state.tickets.slice(count)) void this.captureFor(ticket.ticket_id);
+      for (const ticket of this.engine.state.tickets.slice(count))
+        void this.captureFor(ticket.ticket_id);
       return result;
     } catch (error) {
       this.engine.log("PAYLOAD_REJECTED", {
@@ -81,12 +89,16 @@ class Runtime {
   }
   async captureFor(ticketId) {
     if (!this.camera.configured || this.capturing.has(ticketId)) return;
-    const original = this.engine.state.tickets.find(t => t.ticket_id === ticketId);
+    const original = this.engine.state.tickets.find(
+      (t) => t.ticket_id === ticketId,
+    );
     if (!original) return;
-    const current = () => this.engine.state.tickets.find(t => t.ticket_id === ticketId) === original;
+    const current = () =>
+      this.engine.state.tickets.find((t) => t.ticket_id === ticketId) ===
+      original;
     this.capturing.add(ticketId);
     try {
-      original.photo = {status: "PENDING", captured_at: null};
+      original.photo = { status: "PENDING", captured_at: null };
       original.ai_note = null;
       this.persist(true);
       let jpeg = null;
@@ -95,16 +107,21 @@ class Runtime {
         if (!current()) return;
         this.photos.save(ticketId, jpeg);
         const captured_at = new Date().toISOString();
-        original.photo = {status: "OK", captured_at};
-        this.cameraHealth = {last_ok_at: captured_at, last_error: null};
+        original.photo = { status: "OK", captured_at };
+        this.cameraHealth = { last_ok_at: captured_at, last_error: null };
         this.engine.log("PHOTO_CAPTURED", {}, original);
       } catch (error) {
         if (!current()) return;
         jpeg = null;
-        const code = /^CAMERA_(DISABLED|TIMEOUT|UNREACHABLE|HTTP_\d+|TOO_LARGE|NOT_JPEG)$/.test(error.code || "") ? error.code : "PHOTO_STORE_FAILED";
-        original.photo = {status: "FAILED", captured_at: null, error: code};
+        const code =
+          /^CAMERA_(DISABLED|TIMEOUT|UNREACHABLE|HTTP_\d+|TOO_LARGE|NOT_JPEG)$/.test(
+            error.code || "",
+          )
+            ? error.code
+            : "PHOTO_STORE_FAILED";
+        original.photo = { status: "FAILED", captured_at: null, error: code };
         this.cameraHealth.last_error = code;
-        this.engine.log("PHOTO_FAILED", {error: code}, original);
+        this.engine.log("PHOTO_FAILED", { error: code }, original);
       }
       this.persist(true);
       const messageId = await this.telegram.sendTicketPhoto(original, jpeg);
@@ -118,15 +135,33 @@ class Runtime {
           this.persist(true);
           if (messageId) await this.telegram.replyNote(messageId, note);
           if (!current()) return;
-        } else this.engine.log("AI_NOTE_FAILED", {error: this.gemini.lastError}, original);
+        } else
+          this.engine.log(
+            "AI_NOTE_FAILED",
+            { error: this.gemini.lastError },
+            original,
+          );
       }
     } catch {
       if (current()) {
-        original.photo = {status: "FAILED", captured_at: null, error: "PHOTO_PIPELINE_FAILED"};
+        original.photo = {
+          status: "FAILED",
+          captured_at: null,
+          error: "PHOTO_PIPELINE_FAILED",
+        };
         this.cameraHealth.last_error = "PHOTO_PIPELINE_FAILED";
-        try { this.engine.log("PHOTO_FAILED", {error: "PHOTO_PIPELINE_FAILED"}, original); this.persist(true); } catch {}
+        try {
+          this.engine.log(
+            "PHOTO_FAILED",
+            { error: "PHOTO_PIPELINE_FAILED" },
+            original,
+          );
+          this.persist(true);
+        } catch {}
       }
-    } finally { this.capturing.delete(ticketId); }
+    } finally {
+      this.capturing.delete(ticketId);
+    }
   }
   ingestVision(msg) {
     try {
@@ -204,8 +239,14 @@ class Runtime {
       version: "2.0.0",
       mqtt: this.mqtt,
       telegram: { enabled: this.telegram.enabled },
-      phone_camera: {configured: this.camera.configured, ...this.cameraHealth},
-      gemini: {enabled: this.gemini.enabled, last_error: this.gemini.lastError},
+      phone_camera: {
+        configured: this.camera.configured,
+        ...this.cameraHealth,
+      },
+      gemini: {
+        enabled: this.gemini.enabled,
+        last_error: this.gemini.lastError,
+      },
       history_records: this.engine.history.length,
       uptime_seconds: Math.round(process.uptime()),
     };
@@ -281,8 +322,10 @@ class Runtime {
             this.engine.ticket(match[1]);
             if (!this.camera.configured) fail(409, "Camera not configured");
             void this.captureFor(match[1]);
-            result = {ok: true, photo: {status: "PENDING"}};
-          } else if ((match = /^tickets\/([\w-]+)\/(ack|done)$/.exec(endpoint))) {
+            result = { ok: true, photo: { status: "PENDING" } };
+          } else if (
+            (match = /^tickets\/([\w-]+)\/(ack|done)$/.exec(endpoint))
+          ) {
             if (
               body.staff_id !== undefined &&
               (typeof body.staff_id !== "string" ||

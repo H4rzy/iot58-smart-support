@@ -25,7 +25,9 @@ class Telegram {
     if (!result.ok) throw new Error("Telegram rejected request");
     return result.result;
   }
-  ticketText(t) { return `TICKET ${t.ticket_id}\nZone ${t.zone}\nType: ${t.intent}\nState: ${t.state}\nWaiting: ${Math.round((this.engine.now() - Date.parse(t.created_at)) / 1000)}s\nPriority: ${t.priority.toFixed(1)}\nETA: ${Math.ceil(t.eta_seconds || 0)}s`; }
+  ticketText(t) {
+    return `TICKET ${t.ticket_id}\nZone ${t.zone}\nType: ${t.intent}\nState: ${t.state}\nWaiting: ${Math.round((this.engine.now() - Date.parse(t.created_at)) / 1000)}s\nPriority: ${t.priority.toFixed(1)}\nETA: ${Math.ceil(t.eta_seconds || 0)}s`;
+  }
   manager(chat) {
     return (
       Boolean(this.config.manager) &&
@@ -155,25 +157,68 @@ class Telegram {
     }
   }
   async apiForm(method, body) {
- if (!this.enabled) return null;
- const r=await this.fetch(`https://api.telegram.org/bot${this.config.token}/${method}`,{method:'POST',body,signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw Error(`Telegram HTTP ${r.status}`);const data=await r.json();if(!data.ok)throw Error('Telegram rejected request');return data.result;
+    if (!this.enabled) return null;
+    const r = await this.fetch(
+      `https://api.telegram.org/bot${this.config.token}/${method}`,
+      { method: "POST", body, signal: AbortSignal.timeout(8000) },
+    );
+    if (!r.ok) throw Error(`Telegram HTTP ${r.status}`);
+    const data = await r.json();
+    if (!data.ok) throw Error("Telegram rejected request");
+    return data.result;
   }
-  async sendTicketPhoto(ticket,jpeg) {
- const chat=this.config.group||this.config.manager;if(!this.enabled||!chat)return null;
- try {
- const text='📷 Khách gọi hỗ trợ\n'+this.ticketText(ticket);
- const markup=['PENDING','ESCALATED_L1','ESCALATED_L2'].includes(ticket.state)?{inline_keyboard:[[{text:'NHẬN',callback_data:`ack:${ticket.ticket_id}`}]]}:undefined;
- let r;
- if(jpeg){const form=new FormData();form.set('chat_id',chat);form.set('photo',new Blob([jpeg],{type:'image/jpeg'}),`${ticket.ticket_id}.jpg`);form.set('caption',text);if(markup)form.set('reply_markup',JSON.stringify(markup));r=await this.apiForm('sendPhoto',form);}
- else r=await this.api('sendMessage',{chat_id:chat,text:text+'\n⚠️ Không chụp được ảnh',...(markup?{reply_markup:markup}:{})});
- this.lastError=null;return r?.message_id??null;
- }catch{this.lastError='TELEGRAM_UNAVAILABLE';return null;}
+  async sendTicketPhoto(ticket, jpeg) {
+    const chat = this.config.group || this.config.manager;
+    if (!this.enabled || !chat) return null;
+    try {
+      const text = "📷 Khách gọi hỗ trợ\n" + this.ticketText(ticket);
+      const markup = ["PENDING", "ESCALATED_L1", "ESCALATED_L2"].includes(
+        ticket.state,
+      )
+        ? {
+            inline_keyboard: [
+              [{ text: "NHẬN", callback_data: `ack:${ticket.ticket_id}` }],
+            ],
+          }
+        : undefined;
+      let r;
+      if (jpeg) {
+        const form = new FormData();
+        form.set("chat_id", chat);
+        form.set(
+          "photo",
+          new Blob([jpeg], { type: "image/jpeg" }),
+          `${ticket.ticket_id}.jpg`,
+        );
+        form.set("caption", text);
+        if (markup) form.set("reply_markup", JSON.stringify(markup));
+        r = await this.apiForm("sendPhoto", form);
+      } else
+        r = await this.api("sendMessage", {
+          chat_id: chat,
+          text: text + "\n⚠️ Không chụp được ảnh",
+          ...(markup ? { reply_markup: markup } : {}),
+        });
+      this.lastError = null;
+      return r?.message_id ?? null;
+    } catch {
+      this.lastError = "TELEGRAM_UNAVAILABLE";
+      return null;
+    }
   }
-  async replyNote(messageId,note) {
- const chat=this.config.group||this.config.manager;if(!this.enabled||!chat)return;
- try{await this.api('sendMessage',{chat_id:chat,text:'🤖 Gemini: '+note,reply_parameters:{message_id:messageId}});this.lastError=null;}catch{this.lastError='TELEGRAM_UNAVAILABLE';}
+  async replyNote(messageId, note) {
+    const chat = this.config.group || this.config.manager;
+    if (!this.enabled || !chat) return;
+    try {
+      await this.api("sendMessage", {
+        chat_id: chat,
+        text: "🤖 Gemini: " + note,
+        reply_parameters: { message_id: messageId },
+      });
+      this.lastError = null;
+    } catch {
+      this.lastError = "TELEGRAM_UNAVAILABLE";
+    }
   }
-
 }
 module.exports = { Telegram };

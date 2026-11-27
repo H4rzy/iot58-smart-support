@@ -576,6 +576,29 @@ async function visionDemo() {
     "PASS vision: verified request, abandoned auto-cancel, unverified request, arrival true/false, stale camera, invalid payloads.",
   );
 }
+async function photoDemo() {
+  await reset();
+  await publish(
+    event("A01", "REQUEST", { gesture: "short", intent: "CONSULTATION" }),
+  );
+  const ticket = await waitFor(
+    (s) =>
+      s.tickets.find((t) => t.device_id === "A01" && t.photo?.status === "OK"),
+    "ticket photo OK",
+    10000,
+  );
+  const response = await fetch(`${API}/tickets/${ticket.ticket_id}/photo`, {
+    signal: AbortSignal.timeout(5000),
+  });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") || "", /^image\/jpeg/);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.deepEqual([...bytes.subarray(0, 3)], [255, 216, 255]);
+  assert.equal((await api(`/tickets/${ticket.ticket_id}/photo`, {})).ok, true);
+  console.log(
+    "PASS photo: REQUEST → JPEG stored and served → recapture accepted.",
+  );
+}
 async function main() {
   const name = process.argv[2] || "priority_demo";
   const scenarios = {
@@ -585,6 +608,7 @@ async function main() {
     spam_demo: spamDemo,
     abnormal_demo: abnormalDemo,
     vision: visionDemo,
+    photo: photoDemo,
   };
   if (name !== "all" && !scenarios[name])
     throw new Error(`Unknown scenario ${name}`);
@@ -617,7 +641,10 @@ async function main() {
     ),
   );
   if (name === "all") {
-    for (const scenario of Object.values(scenarios)) await scenario();
+    for (const [key, scenario] of Object.entries(scenarios)) {
+      if (key !== "photo" || process.env.PHOTO_SCENARIO === "1")
+        await scenario();
+    }
   } else await scenarios[name]();
   await api("/demo/reset", { reset_metrics: true });
   console.log("Demo reset -> READY; synthetic history preserved.");

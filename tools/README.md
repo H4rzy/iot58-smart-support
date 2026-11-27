@@ -67,3 +67,12 @@ Screenshot trong evidence lấy từ browser thật với API thật. XSS / aler
 Chạy từ root: `python tools/repository_audit.py`. Kiểm tra file deliverable, flow graph, ba nút/ba NeoPixel, chuỗi GPIO25/index riêng, namespace, history bốn tuần, relative links và token pattern. Kết quả ghi `evidence/repository-audit.json`; chỉ là static audit, không thay Wokwi/Telegram runtime tests.
 
 Sau khi QA hoàn tất và runtime đã RESET READY, chạy `python tools/final_acceptance_check.py`. Công cụ đối chiếu logs/evidence đã có, hashes source bàn giao/test overlay, response/service/EWMA, offlineFIFO và40 trạng thái nghiệm thu; kiểm tra7 live REST APIs, ghi `evidence/acceptance-summary.json`. Đây là đối chiếu bằng chứng của phiên QA hiện tại, không tự chạy lại Wokwi hoặc Telegram. API_URL tùy chọn chọn runtime origin.
+
+
+### Camera điện thoại giả (không có người)
+
+`node tools/fake_phone_camera.js [--port 8099] [--fail]` phục vụ ảnh JPEG mẫu 640×400 tại `http://127.0.0.1:8099/shot.jpg`; `--fail` trả 503 để diễn tập lỗi camera.
+Đặt `PHONE_CAMERA_URL=http://127.0.0.1:8099/shot.jpg` cho Node-RED, chạy broker cục bộ rồi `node tools/mqtt_scenario_test.js photo` để kiểm tra REQUEST → lưu ảnh → GET JPEG → chụp lại.
+Scenario đặt lại phiên demo; không chạy trong lúc trình diễn Wokwi.
+`all` giữ nguyên danh sách mặc định; chỉ thêm scenario ảnh khi `PHOTO_SCENARIO=1`.
+Ảnh mẫu là bàn trống dựng bằng Playwright, không chứa người thật; Telegram/Gemini có thể để trống khi thử cục bộ.

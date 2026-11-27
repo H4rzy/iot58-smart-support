@@ -58,7 +58,7 @@ function loadConfig(env = process.env) {
     apiToken: env.API_TOKEN || "",
     phoneCamera: { url: env.PHONE_CAMERA_URL || "", user: env.PHONE_CAMERA_USER || "", password: env.PHONE_CAMERA_PASSWORD || "", timeoutSeconds: number(env, "PHONE_CAMERA_TIMEOUT_SECONDS", 3, 1, 30), maxBytes: 3_000_000 },
     photoMaxFiles: number(env, "PHOTO_MAX_FILES", 50, 1),
-    gemini: { apiKey: env.GEMINI_API_KEY || "", model: env.GEMINI_MODEL || "gemini-2.5-flash", timeoutSeconds: number(env, "GEMINI_TIMEOUT_SECONDS", 10, 1, 60) },
+    gemini: { apiKey: env.GEMINI_API_KEY || "", model: env.GEMINI_MODEL || "gemini-3.5-flash-lite", timeoutSeconds: number(env, "GEMINI_TIMEOUT_SECONDS", 10, 1, 60) },
     telegram: {
       token: env.TELEGRAM_BOT_TOKEN || "",
       manager: env.TELEGRAM_MANAGER_CHAT_ID || "",

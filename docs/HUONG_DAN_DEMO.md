@@ -1,10 +1,10 @@
 # Chạy demo, thao tác và lời thuyết trình
 
-**Kịch bản đứng thuyết trình mới nhất chỉ 5 phút, đã có Node-RED:** [DEMO_SCRIPT_FINAL.md](DEMO_SCRIPT_FINAL.md). Dùng [QUICK_DEMO](QUICK_DEMO.md) làm thẻ nhắc. File này để chuẩn bị/tra cứu và Q&A, không đọc nối tiếp toàn bộ trong 5 phút.
+**Kịch bản chính mới nhất: demo bằng web Wokwi trong5 phút, có Node-RED:** [DEMO_SCRIPT_FINAL.md](DEMO_SCRIPT_FINAL.md). Input từ nút/slider trên mạch; ACK/DONE trên Dashboard. Dùng [QUICK_DEMO](QUICK_DEMO.md) làm thẻ nhắc. Phần publisher và webcam dưới đây chỉ để kiểm thử riêng hoặc Q&A, không thay lượt Wokwi chính.
 
 Tên đề tài: **Máy lấy số / gọi nhân viên hỗ trợ thông minh**. Mục tiêu: tạo hàng đợi yêu cầu hỗ trợ trong cửa hàng và đo thời gian nhân viên thực sự đến phục vụ. A=iPhone, B=Android, C=Phụ kiện.
 
-## 1. Mở demo ngay trên máy
+## 1. Công cụ diễn tập bằng publisher — không dùng cho lượt web Wokwi chính
 
 Từ PowerShell tại thư mục repository:
 

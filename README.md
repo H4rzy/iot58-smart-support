@@ -1,8 +1,8 @@
 # Máy lấy số / gọi nhân viên hỗ trợ thông minh
 
-**Thuyết trình và demo trong 5 phút:** [Kịch bản có lời thoại và Node-RED](docs/DEMO_SCRIPT_FINAL.md) · [Thẻ thao tác theo phút](docs/QUICK_DEMO.md). Thời gian gồm thao tác camera, ACK/ARRIVED/DONE và forecast; hướng dẫn dài dùng để chuẩn bị/Q&A.
+**Demo trên web Wokwi trong5 phút:** [Kịch bản có lời thoại và Node-RED](docs/DEMO_SCRIPT_FINAL.md) · [Thẻ thao tác theo phút](docs/QUICK_DEMO.md). Nút A/B/C và slider CAM thao tác trên mạch; ACK/DONE trên Dashboard. Webcam laptop và publisher là công cụ riêng để Q&A/kiểm thử, không dùng thay input Wokwi trong lượt chính.
 
-**Chạy demo:** `powershell -ExecutionPolicy Bypass -File tools/start_demo.ps1` từ root; thêm `-Auto` để diễn tập tự động trên Chrome. [Hướng dẫn thao tác + lời thuyết trình + tác dụng từng chức năng](docs/HUONG_DAN_DEMO.md). Runner dùng MQTT mô phỏng thiết bị và reset phiên demo, không thay bằng chứng nút Wokwi.
+**Chạy middleware cho web Wokwi:** `npm --prefix node-red start` từ root nếu server chưa chạy; mở Dashboard1880, editor1880/red và project Wokwi của nhóm. `tools/start_demo.ps1`/`-Auto` là công cụ diễn tập publisher riêng, không chạy cùng lượt nút Wokwi. [Hướng dẫn chi tiết](docs/HUONG_DAN_DEMO.md).
 
 **Webcam Dashboard (2026-10-31):** bật webcam laptop, chọn ticket và chụp ảnh kèm ticket trực tiếp trên Dashboard. Ảnh lưu cục bộ trong trình duyệt, có tải/xóa; camera tắt mặc định và không ảnh hưởng queue. Đây là camera ngoài Wokwi, riêng với luồng đếm người. [Hướng dẫn webcam](application/README.md).
 

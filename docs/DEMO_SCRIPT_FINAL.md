@@ -1,4 +1,4 @@
-# Kịch bản thuyết trình và demo — 5 phút tổng cộng
+# Demo trực tiếp trên web Wokwi — 5 phút tổng cộng
 
 **Lời thoại và thao tác nằm trong cùng 5 phút, không cộng một lượt demo riêng.** Dùng đồng hồ bấm giờ, dừng ở 05:00. Node-RED có 45 giây trình bày riêng. [Thẻ thao tác](QUICK_DEMO.md) · [Tra cứu chi tiết](HUONG_DAN_DEMO.md).
 
@@ -7,13 +7,15 @@
 - Mở sẵn Dashboard http://localhost:1880/, Node-RED http://localhost:1880/red/ và Wokwi đã compile, MQTT ONLINE. Không cài package hoặc chờ compile trong 5 phút.
 - Wokwi dùng đủ sketch, diagram, libraries và partitions.csv; broker/BASE khớp middleware. CAM A/B/C=1 để không tự hủy do khu trống. Thanh trượt CAM giả lập số người, không phải camera thu hình.
 - DEMO MODE, RESET KPI, cả 3 staff BUSY, thiết bị READY. Khi đến bước queue mới nhấn A/B. Không chạy auto runner cùng Wokwi.
-- Thử quyền webcam trước, sau đó tắt; chuẩn bị vật mẫu/người đồng ý. Đóng Python vision publisher nếu nó chiếm camera. Ảnh chỉ lưu cục bộ, chưa chia sẻ cho máy nhân viên khác.
+- Bản 5 phút này dùng **nút và thanh trượt trên web Wokwi** để tạo toàn bộ input. Không chạy tools/run_demo.js, start_demo.ps1 mặc định hoặc publisher vision khác vì chúng có thể tạo/reset ticket hoặc phát số người trùng nguồn. Webcam laptop chụp ảnh không nằm trong lượt demo này; tính năng đó vẫn giữ trong ứng dụng để giới thiệu khi Q&A.
 - Đặt clock forecast **09/10/2026 17:45**, Pause, để khớp history giả lập. Trong demo chỉ đọc kết quả, không nhập lại ngày.
-- Nếu dùng launcher thay Wokwi: chạy tools/start_demo.ps1 từ root, A/B đã có sẵn. Phải nói rõ event thiết bị do MQTT publisher mô phỏng. Không gọi đó là nút Wokwi thật.
+- Khởi động riêng middleware nếu chưa chạy: mở terminal tại repository root, chạy `npm --prefix node-red start`. Không mở thêm server nếu port1880 đã có Node-RED. Dashboard và Node-RED ở hai tab phụ; input/output thiết bị nằm tại tab web Wokwi.
+- Trên [web Wokwi](https://wokwi.com/projects/new/esp32), chép bốn file trong wokwi-demo rồi Play. Giữ tab simulation hiển thị khi cần thao tác hoặc chờ đọc CAM; tốt nhất chia màn hình Wokwi và Dashboard. Click giữ phần tròn của nút A/B/C, không click chữ nhãn. Thời gian gesture tính bằng millis simulation: short<800ms, long≥1500ms; khi tốc độ khoảng50%, short khoảng0.6s và long khoảng4.5s ngoài đời để luyện trước.
+- Kéo CAM tới khi Dashboard báo đúng1 người mỗi khu; không suy số người từ vị trí giữa thanh trượt. Để thử khách bỏ đi, đầu thấp nhất phải báo0. Sau khi đổi CAM, chờ heartbeat và kiểm tra Dashboard trước khi giải thích kết quả.
 
 ## 00:00–00:20 — Bài toán cửa hàng (20 giây)
 
-**Màn hình:** Dashboard tổng quan.
+**Màn hình:** Mạch trên web Wokwi, Dashboard bên cạnh.
 
 **Nói:** “Nhóm em trình bày Máy lấy số / gọi nhân viên hỗ trợ thông minh. Khách ở các khu iPhone, Android và phụ kiện có thể gọi hỗ trợ cùng lúc. Hệ thống xếp hàng, phân công nhân viên và đo thời gian nhân viên thực sự đến nơi.”
 
@@ -34,7 +36,7 @@
 
 ## 01:05–01:40 — Hai yêu cầu, một queue (35 giây)
 
-**Thao tác:** Quay Dashboard/Wokwi. A nhấn ngắn; B giữ lâu rồi thả. Chỉ B đứng trước A, OLED top B và LED vàng. Nếu dùng launcher thì chỉ vào hai ticket đã tạo, không bấm thêm.
+**Thao tác:** Trên web Wokwi, click giữ rồi nhả nút **A01/iPhone** ngắn; giữ **B01/Android** lâu rồi thả. Chờ hai ticket xuất hiện trên Dashboard, chỉ B đứng trước A, OLED top B và LED vàng. Không tạo ticket bằng terminal/REST.
 
 **Nói:** “A gọi tư vấn, B gọi thanh toán. Hai quầy vào cùng queue; B có trọng số 50, cao hơn A là 20 nên đứng trước. Mỗi phút chờ cộng thêm 5 điểm, giúp ticket tư vấn cũ không bị bỏ quên.”
 
@@ -50,19 +52,19 @@
 
 ## 02:20–03:00 — ARRIVED, DONE, CSAT (40 giây)
 
-**Thao tác liên tiếp:** CAM B=2 nếu dùng presence; nhấn B → ARRIVED/cyan. DONE → green. Trong 15 giây, nhấn ngắn B → SATISFIED. Xong thao tác mới giải thích; không mở camera giữa cửa sổ CSAT.
+**Thao tác liên tiếp:** Kéo **CAM B** trên Wokwi đến Dashboard báo2 người; nhấn nút B trên mạch → ARRIVED/cyan. Bấm DONE trên Dashboard → green. Trong15 giây, quay Wokwi nhấn ngắn B → SATISFIED. Xong thao tác mới giải thích; không mở webcam giữa cửa sổ CSAT.
 
 **Nói:** “Nhân viên tới quầy và nhấn nút mới ghi ARRIVED. Response time tính từ lúc tạo yêu cầu đến lúc này, khác với ACK latency. Sau phục vụ, DONE kết thúc ticket và cập nhật thời gian phục vụ trung bình bằng EWMA. Khách đánh giá hài lòng bằng một lần nhấn.”
 
 **Tác dụng:** Đo đúng mốc, ngăn DONE sớm, học AHT/ETA và ghi CSAT. Camera thấy 2 người chỉ hỗ trợ ngữ cảnh, không nhận diện ai là nhân viên.
 
-## 03:00–03:35 — Camera mở rộng (35 giây)
+## 03:00–03:35 — CAM Wokwi: khách bỏ đi (35 giây)
 
-**Thao tác:** Dashboard → Ảnh khu vực gắn với ticket. Chọn B hoặc A → Bật webcam → Chụp → chỉ nhãn ticket/ảnh → Tắt.
+**Thao tác:** Đổi NV02 BUSY sau khi xong B để không nhận C ngoài ý muốn. CAM C vẫn1; nhấn ngắn nút **C01** trên web Wokwi, chờ ticket C waiting. Kéo **CAM C về đầu0**, giữ simulation chạy; xem Dashboard báo0 người. Chờ khoảng10 giây thực tính từ khi server nhận count0, ticket C tự CANCELLED/ABANDONED_VISION. Giữ CAM A=1 để A còn chờ cho bước cảnh báo. Nói lời thoại trong lúc chờ, không reset.
 
-**Nói:** “Đây là webcam laptop ngoài Wokwi, giúp xem ngữ cảnh và chụp ảnh gắn ticket. Chỉ lưu ảnh khi bấm chụp, lưu trên trình duyệt này, chưa gửi qua Node-RED hay máy khác. Luồng đếm người là phần riêng; trong Wokwi dùng thanh trượt giả lập, có thể cảnh báo khách đứng lâu hoặc tự hủy khi khu trống. Tắt camera, nút gọi vẫn chạy.”
+**Nói:** “Wokwi dùng thanh trượt CAM để giả lập số người, không thu hình thật. Khi em kéo khu C về0, ESP32 gửi số người qua MQTT. Node-RED thấy khu trống liên tục đủ10 giây demo nên tự hủy yêu cầu chờ, tránh queue ảo khi khách bỏ đi. Tín hiệu camera là bổ trợ; khi mất heartbeat, hệ thống không coi đó là khu trống mà vẫn cho nút hoạt động.”
 
-**Tác dụng:** Phân biệt ảnh ticket với presence; không nhầm slider là camera thật. Nếu camera chưa lên sau 5 giây, nói rõ thiếu quyền/thiết bị rồi chuyển bước; không sửa driver trong lượt demo.
+**Tác dụng:** Kết hợp nút gọi với ngữ cảnh có mặt, tránh giữ ticket không còn khách. Không tự hủy từ một frame đơn lẻ. Camera count0 cần heartbeat còn hoạt động; nếu mất tín hiệu, luật fail-open. Nếu quá mốc03:35 chưa có kết quả, chuyển bước và kiểm tra alert sau, không kéo dài5 phút.
 
 ## 03:35–04:00 — Cảnh báo không bỏ quên (25 giây)
 
@@ -88,17 +90,8 @@
 
 ## Thẻ nhắc khi đứng demo
 
-**20s bài toán → 45s Node-RED → 35s queue → 40s ACK → 40s ARRIVED/DONE/CSAT → 35s camera → 25s alert → 45s analytics → 15s kết = 300s.**
+**20s bài toán → 45s Node-RED → 35s nút/queue → 40s ACK → 40s ARRIVED/DONE/CSAT → 35s CAM C/khách bỏ đi → 25s alert → 45s analytics → 15s kết = 300s.**
 
 Nếu chậm: giữ Node-RED, ACK/downlink và ARRIVED; rút lời giải thích camera/forecast. Không hứa mọi chức năng đều được thao tác trong 5 phút; [hướng dẫn đầy đủ](HUONG_DAN_DEMO.md) dành cho chuẩn bị và Q&A.
 
-Khi dùng MQTT thay nút Wokwi, chạy từ repository root:
-
-~~~powershell
-# Sau ACK B trên Dashboard:
-node tools/run_demo.js --arrived B01
-# Sau DONE, trong cửa sổ CSAT 15 giây:
-node tools/run_demo.js --csat B01
-~~~
-
-Hai lệnh mô phỏng uplink, không reset phiên. Khi không có simulator nhận lệnh, chỉ chứng minh MQTT command/trạng thái Dashboard, không tuyên bố LED vật lý đổi màu.
+**Nguồn thao tác:** REQUEST, ARRIVED, CSAT và số người đều từ mạch web Wokwi; ACK/DONE/staff/clock từ Dashboard; Node-RED là middleware thật. Không dùng lệnh MQTT để thay thao tác nút trong bản thuyết trình này. Webcam laptop ngoài Wokwi để Q&A, không gọi thanh trượt CAM là camera quay hình.

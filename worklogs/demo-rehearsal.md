@@ -11,6 +11,12 @@
 
 ## Kiểm tra trước push GitHub
 
+## Điều chỉnh script theo yêu cầu demo web Wokwi
+
+- Kịch bản chính vẫn300 giây, input REQUEST/ARRIVED/CSAT từ nút trên mạch Wokwi; count từ thanh trượt CAM. ACK/DONE/staff trên Dashboard,45 giây riêng giới thiệu Node-RED.
+- Đổi đoạn webcam thành CAM C1→REQUEST→CAM C0→auto-cancel sau10 giây server; giữ A1 để minh họa escalation. Webcam laptop và publisher để kiểm thử riêng/Q&A, không nằm trong lượt chính.
+- Cập nhật DEMO_SCRIPT_FINAL, QUICK_DEMO, PRESENTATION_SCRIPT_FINAL, hướng dẫn dài và README; không đổi firmware hoặc thuật toán. Static audit10 checks PASS; không claim đã chạy lại web Wokwi runtime trong lần sửa tài liệu.
+
 - 95 middleware tests, 7 nhóm webcam browser checks và 10 repository checks PASS. Firmware hiện có CAM sliders compile PASS: RAM95056, flash873049 bytes.
 - Host gesture harness ban đầu kéo nhầm hàm ADC mới vào đoạn trích, gây thiếu analogRead/cameraPersons. Tách phạm vi trích đúng gesture functions, không đổi business logic; chạy lại14 assertions PASS. Chưa chạy lại Wokwi browser cho bản slider trong lượt push này.
 - Staged scan không có .env, private key hoặc token patterns; runtime/build/dependencies được ignore. Không sửa cấu hình secrets của máy.

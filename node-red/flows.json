@@ -1118,5 +1118,22 @@
         "http_response"
       ]
     ]
+  },
+  {
+    "id": "api_photo_get",
+    "type": "http in",
+    "z": "tab11",
+    "name": "GET /api/iot58/tickets/:ticketId/photo",
+    "url": "/api/iot58/tickets/:ticketId/photo",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 220,
+    "y": 540,
+    "wires": [
+      [
+        "api_fallback"
+      ]
+    ]
   }
 ]

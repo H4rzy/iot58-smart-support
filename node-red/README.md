@@ -50,7 +50,7 @@ POST:
 | `/demo/clock` | `{ "action":"set", "datetime":"2026-10-09T17:45:00+07:00", "speed":60 }` | start/pause/reset/set;1/10/60x |
 | `/demo/mode` | `{ "demo_mode": false }` | Chuyển production thresholds |
 
-HTTP400 input sai,404 không tồn tại,409 transition sai. Invalid DONE được append audit. Body giới hạn4096 bytes, rate limit40 mutations/10s/IP, reject cross-origin mutation. Nếu `API_TOKEN` được cấu hình, POST cần `Authorization: Bearer ...`; Dashboard cấu hình cùng token. Editor production cần `adminAuth`, MQTT TLS/auth/ACL private broker. Demo không có dữ liệu cá nhân.
+HTTP400 input sai,404 không tồn tại,409 transition sai. Invalid DONE được append audit. Body giới hạn4096 bytes, rate limit40 mutations/10s/IP, reject cross-origin mutation. Nếu `API_TOKEN` được cấu hình, POST cần `Authorization: Bearer ...`; Dashboard cấu hình cùng token. Editor production cần `adminAuth`, MQTT TLS/auth/ACL private broker. Demo chỉ dùng thành viên đồng ý hoặc vật mẫu.
 
 ## Persistence / reliability
 
@@ -69,8 +69,28 @@ Lệnh điều khiển không được phát lại với cmd_id mới chỉ vì 
 3. Thêm `.env`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_MANAGER_CHAT_ID`, `TELEGRAM_GROUP_CHAT_ID`; staff private chat/user IDs `TELEGRAM_NV01_CHAT_ID`, `TELEGRAM_NV02_CHAT_ID`, `TELEGRAM_NV03_CHAT_ID`.
 4. Restart `npm start`; health hiển thị `telegram.enabled:true`.
 
-Token rỗng: subsystem disabled, không request network/không crash. Chat allowlist được kiểm tra độc lập trước staff identity: nhân viên đã biết vẫn bị reject nếu thao tác từ chat chưa allowlist. Group được allowlist nhận alert nhưng người callback cần mapping staff ID (hoặc manager override), không cho thành viên không xác định nhận ticket. Inline NHẬN gọi ACK, XONG chỉ hợp lệ sau physical ARRIVED; mọi callback trả answerCallbackQuery. L1 gửi group; L2/overload/forecast/spam gửi manager; cooldown60s configurable. Telegram live cần final manual verification khi có token.
+Token rỗng: subsystem disabled, không request network/không crash. Chat allowlist được kiểm tra độc lập trước staff identity: nhân viên đã biết vẫn bị reject nếu thao tác từ chat chưa allowlist. Group được allowlist nhận alert nhưng người callback cần mapping staff ID (hoặc manager override), không cho thành viên không xác định nhận ticket. Inline NHẬN gọi ACK, XONG chỉ hợp lệ sau physical ARRIVED; mọi callback trả answerCallbackQuery. L1 gửi group; L2/overload/forecast/spam gửi manager; cooldown60s configurable. Telegram ảnh/NHẬN đã xác minh với REQUEST từ script ngày 2026-11-28; xem TEST_RESULTS về giới hạn.
 
 ## Dependency audit
 
 Node-RED4.1.16 được chạy và verify flows/API. Override package installer npm11.21.0 giảm audit từ21 còn5 advisory (2 moderate,3 high), đều trong bundled npm installer. `npm audit fix` không tự thay bundled dependencies. Không force-upgrade framework hoặc dùng npm12 đòi runtime mới hơn workspace. Những advisory còn lại là limitation production cần xử lý bằng cập nhật Node/npm/Node-RED tương thích; baseline lớp học dùng local editor, không cài package không tin cậy.
+
+
+## Camera điện thoại và Gemini
+
+`phone-camera.js` GET JPEG (timeout/kích thước/định dạng), `photo-store.js` lưu có giới hạn, `gemini.js` gọi nhận xét; `runtime.js` điều phối bất đồng bộ và REST ảnh, `telegram.js` gửi ảnh/NHẬN và reply nhận xét. Engine chỉ giữ trường ticket, không I/O.
+
+| Biến `.env` | Mặc định / ý nghĩa |
+|---|---|
+| `PHONE_CAMERA_URL`, `PHONE_CAMERA_USER`, `PHONE_CAMERA_PASSWORD` | Rỗng; URL rỗng tắt chụp, user có giá trị mới gửi Basic Auth |
+| `PHONE_CAMERA_TIMEOUT_SECONDS` | 3; từ 1 đến 30 giây |
+| `PHOTO_MAX_FILES` | 50; tối thiểu 1 |
+| `GEMINI_API_KEY` | Rỗng tắt Gemini |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+| `GEMINI_TIMEOUT_SECONDS` | 10; từ 1 đến 60 giây |
+
+Ảnh tối đa 3.000.000 byte. GET `/tickets/:id/photo` trả JPEG; POST chụp lại trả PENDING; health không lộ URL/key. Mọi REST path mới cần `http in` khớp trong `flows.json` để Node-RED chạy `httpNodeMiddleware`; unit test dùng HTTP server thuần không phát hiện route thiếu.
+
+Nhóm dùng một tài khoản Telegram: manager và group cùng chat ID, NV01..03 để trống; NHẬN đi qua quyền manager để ACK nhân viên đã phân. Thiết lập IP Webcam và key theo [hướng dẫn](../docs/HUONG_DAN_LAY_KEY.txt).
+
+Ảnh bàn được chụp khi REQUEST, lưu cục bộ tại `node-red/data/photos/` (mặc định tối đa 50 ảnh, xóa khi reset demo), gửi vào Telegram nội bộ của nhóm và tùy chọn gửi tới Gemini. Gói Gemini miễn phí có thể dùng dữ liệu để cải thiện dịch vụ. Chỉ chụp thành viên đã đồng ý hoặc vật mẫu khi demo; đặt biển thông báo camera tại bàn. Luồng đếm người R18 giữ nguyên: chỉ gửi số người, không gửi/lưu ảnh.

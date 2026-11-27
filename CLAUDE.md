@@ -35,7 +35,6 @@ node tools/demo_reset.js
 
 - Scenarios, `controls`/`all` browser runs and `tools/run_demo.js` reset the shared runtime state. Do not run them while a Wokwi demo is in progress.
 - Tools default to `127.0.0.1`, while Node-RED defaults to whatever `.env` says. `MQTT_HOST`, `MQTT_PORT`, `MQTT_BASE_TOPIC` must agree between them.
-- `node tools/webcam_smoke_test.js` needs only Chrome (fake media device, no server).
 
 ### Firmware, vision, audits
 
@@ -72,7 +71,7 @@ vision/*.py (counts)    -MQTT->                        <-HTTPS->            Tele
 - Delivery is at-least-once: the firmware keeps a LittleFS FIFO and removes the head only on a downlink carrying its `receipt_msg_id`. Every schema-valid event gets a receipt, even a rejected transition; state is persisted before the receipt is sent; `msg_id` dedup survives restarts and demo reset.
 - `cmd_id` changes only when the command's meaning changes (countdowns excluded). Otherwise `CMD_APPLIED` traffic loops and delays customer events.
 - The `display` payload must stay under 768 bytes.
-- Camera input is fail-open: a stale or absent reading is `null`, never 0, and never blocks the button flow. Only person counts are sent, no images. The Dashboard webcam capture (`application/camera.js`) is a separate feature that stays in browser IndexedDB.
+- Camera input is fail-open: a stale or absent reading is `null`, never 0, and never blocks the button flow. R18 chỉ gửi số người, không gửi/lưu ảnh; R19 chụp bàn và lưu/gửi ảnh riêng theo cấu hình.
 - SLA, aging and response time use the real monotonic clock; the virtual demo clock drives only the forecast. Response time is `arrived_at - created_at`, not ACK latency.
 - ACK/DONE come only from Dashboard/Telegram; ARRIVED and CSAT only from the device button.
 
@@ -90,3 +89,13 @@ vision/*.py (counts)    -MQTT->                        <-HTTPS->            Tele
 - Historical data is synthetic and must stay labeled as such.
 - `legacy/` is the archived V1 and original course materials; leave it unchanged.
 - `repomix-output.xml` is a generated export; do not read it as source.
+
+
+## Ảnh bàn và REST (2026-11-28)
+
+- `lib/phone-camera.js`: GET JPEG từ Android/IP Webcam, timeout mặc định 3 giây, tối đa 3.000.000 byte; lỗi chỉ trả mã.
+- `lib/photo-store.js`: file trong `<dataDir>/photos/`, mặc định tối đa 50, git-ignored, xóa khi reset. `lib/gemini.js`: nhận xét tối đa 200 ký tự; `lib/telegram.js`: sendPhoto/NHẬN và reply nhận xét. `Runtime.captureFor()` chạy bất đồng bộ; ticket/persist/receipt không chờ ảnh, kết quả trễ sau reset bị bỏ, pending khi restart thành INTERRUPTED.
+- Env: `PHONE_CAMERA_URL` (rỗng=tắt), `PHONE_CAMERA_USER`, `PHONE_CAMERA_PASSWORD`, `PHONE_CAMERA_TIMEOUT_SECONDS=3`, `PHOTO_MAX_FILES=50`, `GEMINI_API_KEY` (rỗng=tắt), `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_TIMEOUT_SECONDS=10`; không ghi bí mật vào audit/state/REST/log.
+- **Mỗi REST path mới phải có node `http in` khớp method/path trong `flows.json`** (tab REST API, nối fallback). Node-RED chỉ chạy `httpNodeMiddleware` cho route đã đăng ký; test với `http.createServer` thuần không phát hiện thiếu route. GET ảnh có route riêng, POST ảnh dùng route ticket action; giữ 12 tabs và wires hợp lệ.
+- Dashboard ưu tiên hàng đợi, ảnh nhỏ/xem lớn/chụp lại và `ai_note`; analytics/demo gập. Font tiêu đề đã đổi để hiển thị dấu tiếng Việt. Gemini chỉ đọc ảnh và nhận xét; không thay priority/dispatch/ETA/state. `photo`/`ai_note` không vào snapshot thiết bị hoặc MQTT display.
+- Kiểm chứng mới: 138/138 tests và 7 MQTT scenarios cục bộ/browser PASS; live Android/Telegram/Gemini dùng REQUEST từ script, không phải nút Wokwi. Chưa xác minh ảnh có người thật, chụp lại điện thoại thật hay nút Wokwi với ảnh; xem `docs/TEST_RESULTS.md`.

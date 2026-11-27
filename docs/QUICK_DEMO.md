@@ -16,6 +16,15 @@ Lời nói mẫu và tác dụng từng chức năng: [DEMO_SCRIPT_FINAL.md](DEM
 
 **Chuẩn bị ngoài giờ:** web Wokwi compile/Play xong, mở Dashboard/Node-RED, MQTT ONLINE; RESET KPI, staff BUSY, CAM A/B/C=1. Forecast đặt trước09/10/2026 17:45, Pause. Kiểm tra số người từ Dashboard, không đoán vị trí slider. Giữ CAM A=1 cả lượt; chỉ kéo C về0 ở bước khách bỏ đi. Chia màn hình để simulation tiếp tục chạy.
 
-**Khởi động middleware riêng:** `npm --prefix node-red start` từ root nếu chưa có server. Mở https://wokwi.com/projects/new/esp32 và chép đủ4 file theo [Wokwi README](../wokwi-demo/README.md); hoặc mở project nhóm đã lưu. Không chạy start_demo.ps1 mặc định, run_demo.js hoặc publisher vision khác trong lượt này vì sẽ phát event/counts trùng nguồn. Webcam laptop là mở rộng ngoài Wokwi, để Q&A.
+**Khởi động middleware riêng:** `npm --prefix node-red start` từ root nếu chưa có server. Mở https://wokwi.com/projects/new/esp32 và chép đủ4 file theo [Wokwi README](../wokwi-demo/README.md); hoặc mở project nhóm đã lưu. Không chạy start_demo.ps1 mặc định, run_demo.js hoặc publisher vision khác trong lượt này vì sẽ phát event/counts trùng nguồn. Chuẩn bị IP Webcam theo [hướng dẫn](HUONG_DAN_LAY_KEY.txt), cùng Wi-Fi với laptop; kiểm tra ảnh trước giờ demo.
 
-**Giữ thời gian:** ACK trong8s sau khi staff AVAILABLE; ARRIVED/DONE/CSAT liền nhau rồi mới giải thích. A tự lên L1/L2 trong lúc demo, không chờ lại25s. Cancel/spam/replay/Telegram và công thức để Q&A tại [hướng dẫn đầy đủ](HUONG_DAN_DEMO.md).
+**Giữ thời gian:** ACK trong8s sau khi staff AVAILABLE; ARRIVED/DONE/CSAT liền nhau rồi mới giải thích. A tự lên L1/L2 trong lúc demo, không chờ lại25s. Cancel/spam/replay và công thức để Q&A tại [hướng dẫn đầy đủ](HUONG_DAN_DEMO.md).
+
+
+## Bổ sung ảnh bàn trong bước REQUEST → ACK (2026-11-28)
+
+Mở sẵn Telegram nội bộ và IP Webcam Android, đặt camera trước bàn chỉ có vật mẫu hoặc thành viên đồng ý; tham khảo [thiết lập IP Webcam/Telegram/Gemini](HUONG_DAN_LAY_KEY.txt). Nhóm dùng manager/group cùng chat ID, để trống NV01..03. Không chụp dữ liệu nhạy cảm; reset demo xóa ảnh server (mặc định giữ tối đa 50), ảnh đã gửi Telegram không bị reset thu hồi. Gemini miễn phí có thể dùng ảnh để cải thiện dịch vụ.
+
+**Thao tác dự kiến:** Khách bấm → ảnh tới Telegram → bấm **NHẬN** trên Telegram → Dashboard ACKNOWLEDGED; mở ảnh nhỏ trên hàng đợi để xem lớn. Thay ACK Dashboard bằng NHẬN Telegram trong cùng khung thời gian, không thêm lượt demo; nếu camera/Telegram lỗi, tiếp tục ACK Dashboard và nêu mã lỗi. Gemini chỉ nhận xét, không đổi điều phối.
+
+**Giới hạn bằng chứng:** ngày 2026-11-28 đã thử Android/Telegram/Gemini thật bằng REQUEST do script phát lên broker public, ảnh khoảng 1,2 giây, nhận xét khoảng 4 giây, NHẬN → ACKNOWLEDGED (NV02). Nút Wokwi với tính năng ảnh, ảnh có người thật và chụp lại bằng điện thoại thật chưa được xác minh; bước nút Wokwi trên đây là kịch bản cần diễn tập, chưa phải kết quả PASS.

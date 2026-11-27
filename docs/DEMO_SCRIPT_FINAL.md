@@ -7,7 +7,7 @@
 - Mở sẵn Dashboard http://localhost:1880/, Node-RED http://localhost:1880/red/ và Wokwi đã compile, MQTT ONLINE. Không cài package hoặc chờ compile trong 5 phút.
 - Wokwi dùng đủ sketch, diagram, libraries và partitions.csv; broker/BASE khớp middleware. CAM A/B/C=1 để không tự hủy do khu trống. Thanh trượt CAM giả lập số người, không phải camera thu hình.
 - DEMO MODE, RESET KPI, cả 3 staff BUSY, thiết bị READY. Khi đến bước queue mới nhấn A/B. Không chạy auto runner cùng Wokwi.
-- Bản 5 phút này dùng **nút và thanh trượt trên web Wokwi** để tạo toàn bộ input. Không chạy tools/run_demo.js, start_demo.ps1 mặc định hoặc publisher vision khác vì chúng có thể tạo/reset ticket hoặc phát số người trùng nguồn. Webcam laptop chụp ảnh không nằm trong lượt demo này; tính năng đó vẫn giữ trong ứng dụng để giới thiệu khi Q&A.
+- Bản 5 phút này dùng **nút và thanh trượt trên web Wokwi** để tạo toàn bộ input. Không chạy tools/run_demo.js, start_demo.ps1 mặc định hoặc publisher vision khác vì chúng có thể tạo/reset ticket hoặc phát số người trùng nguồn. Chuẩn bị Android/IP Webcam và Telegram; ảnh bàn chụp tự động theo REQUEST, độc lập thanh trượt CAM.
 - Đặt clock forecast **09/10/2026 17:45**, Pause, để khớp history giả lập. Trong demo chỉ đọc kết quả, không nhập lại ngày.
 - Khởi động riêng middleware nếu chưa chạy: mở terminal tại repository root, chạy `npm --prefix node-red start`. Không mở thêm server nếu port1880 đã có Node-RED. Dashboard và Node-RED ở hai tab phụ; input/output thiết bị nằm tại tab web Wokwi.
 - Trên [web Wokwi](https://wokwi.com/projects/new/esp32), chép bốn file trong wokwi-demo rồi Play. Giữ tab simulation hiển thị khi cần thao tác hoặc chờ đọc CAM; tốt nhất chia màn hình Wokwi và Dashboard. Click giữ phần tròn của nút A/B/C, không click chữ nhãn. Thời gian gesture tính bằng millis simulation: short<800ms, long≥1500ms; khi tốc độ khoảng50%, short khoảng0.6s và long khoảng4.5s ngoài đời để luyện trước.
@@ -84,9 +84,9 @@
 
 ## 04:45–05:00 — Kết thúc (15 giây)
 
-**Nói:** “Demo đã thể hiện thiết bị, MQTT hai chiều, Node-RED xử lý và Dashboard điều khiển. Phần thông minh là queue, điều phối, cảnh báo và thống kê thích nghi. Camera là mở rộng tùy chọn. Nhóm em kết thúc demo và sẵn sàng trả lời câu hỏi.”
+**Nói:** “Demo đã thể hiện thiết bị, MQTT hai chiều, Node-RED xử lý và Dashboard điều khiển. Phần thông minh là queue, điều phối, cảnh báo và thống kê thích nghi. Camera điện thoại chụp bàn khi gọi hỗ trợ; Gemini nhận xét tùy chọn. Nhóm em kết thúc demo và sẵn sàng trả lời câu hỏi.”
 
-**Dừng ở 05:00.** Không mở thêm Telegram, chạy test hoặc đọc 16 slide sau đoạn này trong cùng giới hạn 5 phút.
+**Dừng ở 05:00.** Mở sẵn Telegram trước khi bắt đầu; không chạy test hoặc đọc thêm slide sau đoạn kết.
 
 ## Thẻ nhắc khi đứng demo
 
@@ -94,4 +94,13 @@
 
 Nếu chậm: giữ Node-RED, ACK/downlink và ARRIVED; rút lời giải thích camera/forecast. Không hứa mọi chức năng đều được thao tác trong 5 phút; [hướng dẫn đầy đủ](HUONG_DAN_DEMO.md) dành cho chuẩn bị và Q&A.
 
-**Nguồn thao tác:** REQUEST, ARRIVED, CSAT và số người đều từ mạch web Wokwi; ACK/DONE/staff/clock từ Dashboard; Node-RED là middleware thật. Không dùng lệnh MQTT để thay thao tác nút trong bản thuyết trình này. Webcam laptop ngoài Wokwi để Q&A, không gọi thanh trượt CAM là camera quay hình.
+**Nguồn thao tác:** REQUEST, ARRIVED, CSAT và số người đều từ mạch web Wokwi; ACK/DONE/staff/clock từ Dashboard; Node-RED là middleware thật. Không dùng lệnh MQTT để thay thao tác nút trong bản thuyết trình này. Ảnh bàn lấy từ điện thoại Android thật; thanh trượt CAM chỉ giả lập số người.
+
+
+## Bổ sung ảnh bàn trong bước REQUEST → ACK (2026-11-28)
+
+Mở sẵn Telegram nội bộ và IP Webcam Android, đặt camera trước bàn chỉ có vật mẫu hoặc thành viên đồng ý; tham khảo [thiết lập IP Webcam/Telegram/Gemini](HUONG_DAN_LAY_KEY.txt). Nhóm dùng manager/group cùng chat ID, để trống NV01..03. Không chụp dữ liệu nhạy cảm; reset demo xóa ảnh server (mặc định giữ tối đa 50), ảnh đã gửi Telegram không bị reset thu hồi. Gemini miễn phí có thể dùng ảnh để cải thiện dịch vụ.
+
+**Thao tác dự kiến:** Khách bấm → ảnh tới Telegram → bấm **NHẬN** trên Telegram → Dashboard ACKNOWLEDGED; mở ảnh nhỏ trên hàng đợi để xem lớn. Thay ACK Dashboard bằng NHẬN Telegram trong cùng khung thời gian, không thêm lượt demo; nếu camera/Telegram lỗi, tiếp tục ACK Dashboard và nêu mã lỗi. Gemini chỉ nhận xét, không đổi điều phối.
+
+**Giới hạn bằng chứng:** ngày 2026-11-28 đã thử Android/Telegram/Gemini thật bằng REQUEST do script phát lên broker public, ảnh khoảng 1,2 giây, nhận xét khoảng 4 giây, NHẬN → ACKNOWLEDGED (NV02). Nút Wokwi với tính năng ảnh, ảnh có người thật và chụp lại bằng điện thoại thật chưa được xác minh; bước nút Wokwi trên đây là kịch bản cần diễn tập, chưa phải kết quả PASS.

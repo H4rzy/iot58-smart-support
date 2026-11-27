@@ -65,7 +65,7 @@ Field ticket mới: `presence_verified`, `arrival_verified`, `cancel_reason` (`C
 
 Đầu ra: `state.vision` (per zone: `persons`, `camera_id`, `footfall`, `empty_since`, `occupied_since`, `updated_at`); `snapshot()` có `vision`, `config.vision_enabled`, `config.vision_thresholds`; REST `GET /api/iot58/vision`; retained `BASE/system/vision` mỗi giây. Không nhét vision vào `display` (giữ dưới 768 byte). `reset()` giữ `vision`; state cũ không có `vision` vẫn nạp được.
 
-Trạng thái: snapshot, retained topic và các luật có unit test. REST `/api/iot58/vision` đã nối nhưng chưa có test HTTP. Dashboard thẻ Camera và kịch bản MQTT `vision` chưa xong.
+Trạng thái: snapshot, retained topic và các luật có unit test. REST `/api/iot58/vision` đã nối nhưng chưa có test HTTP. Dashboard thẻ Camera và kịch bản MQTT `vision` đã PASS trên broker cục bộ (2026-11-28).
 
 ## Integration amendments được Lead chốt
 
@@ -79,3 +79,14 @@ Trạng thái: snapshot, retained topic và các luật có unit test. REST `/ap
 - Không L1 vì exhaustion trong lúc staff kế tiếp vẫn đang được assign chờ ACK; absolute L1 threshold vẫn áp dụng độc lập.
 - Browser phát hiện ba Adafruit_NeoPixel instances trên ESP32/RMT làm cả ba indicator cùng màu. Simulation chuyển sang một controller ba pixel nối chuỗi GPIO25; từng logical kiosk giữ pixel index riêng. Vẫn có ba RGB indicators độc lập và một nút mỗi điểm; production mỗi C3 chỉ điều khiển một pixel.
 - Ghi LittleFS chỉ ở network worker, snapshot copy trong mutex ngắn; loop input/output không chờ flash write. Event được persist trước publish và xóa khỏi FIFO sau receipt. ESP32 NetworkClient.setTimeout dùng seconds, cấu hình2s.
+
+
+## Ảnh bàn hỗ trợ (R19, 2026-11-28)
+
+REQUEST tạo ticket, persist và receipt trước; runtime chụp bất đồng bộ từ IP Webcam, không chặn nút bấm khi camera/Telegram/Gemini lỗi. Engine không làm I/O. `photo` là `null` khi chưa cấu hình camera, hoặc `{status:"PENDING"|"OK"|"FAILED",captured_at,error?}`; `ai_note` là `null` hoặc nhận xét tối đa 200 ký tự. Hai trường không có trong snapshot thiết bị/`display` MQTT. Pending sau restart chuyển FAILED/INTERRUPTED; capture trễ sau reset bị bỏ, mỗi ticket chỉ có một pipeline đang chạy.
+
+GET `/api/iot58/tickets/:ticketId/photo` trả JPEG hoặc 404; POST cùng đường dẫn chụp lại bất đồng bộ, dùng bảo vệ mutation hiện có. Telegram gửi ảnh có NHẬN (lỗi camera gửi tin chữ); Gemini chỉ nhận xét, không đổi priority, dispatch, ETA hoặc state.
+
+Ảnh bàn được chụp khi REQUEST, lưu cục bộ tại `node-red/data/photos/` (mặc định tối đa 50 ảnh, xóa khi reset demo), gửi vào Telegram nội bộ của nhóm và tùy chọn gửi tới Gemini. Gói Gemini miễn phí có thể dùng dữ liệu để cải thiện dịch vụ. Chỉ chụp thành viên đã đồng ý hoặc vật mẫu khi demo; đặt biển thông báo camera tại bàn. Luồng đếm người R18 giữ nguyên: chỉ gửi số người, không gửi/lưu ảnh.
+
+Ngày 2026-11-28 đã thử điện thoại Android thật + Telegram thật + Gemini `gemini-3.5-flash-lite`: REQUEST do script phát lên broker public, ảnh khoảng 1,2 giây, nhận xét khoảng 4 giây; người dùng bấm NHẬN trên Telegram → ACKNOWLEDGED (NV02). Chưa thử nút Wokwi với tính năng ảnh, ảnh có người thật hoặc chụp lại bằng điện thoại thật.

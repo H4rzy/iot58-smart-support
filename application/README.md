@@ -1,14 +1,12 @@
 # Dashboard vận hành cửa hàng
 
-## Webcam laptop và ảnh ticket — bổ sung 2026-10-31
+## Ảnh bàn từ điện thoại
 
-Mở Dashboard tại `http://localhost:1880/`, kéo xuống **Ảnh khu vực gắn với ticket**. Tạo ticket bằng nút A/B/C, chọn ticket, bấm **Bật webcam**, cho phép camera rồi **Chụp ảnh cho ticket**. Có xem trước trực tiếp, tải JPEG, xóa từng ảnh hoặc toàn bộ ảnh. Bấm **Tắt** để giải phóng webcam; trang không tự bật camera hoặc microphone.
+REQUEST tự chụp JPEG qua IP Webcam, lưu tại server và gửi Telegram nếu cấu hình. Hàng đợi ở đầu trang: ảnh nhỏ → bấm xem lớn; **Chụp lại** yêu cầu ảnh mới; PENDING/FAILED có nhãn rõ, lỗi ảnh không chặn ACK/DONE. Nhận xét Gemini chỉ để tham khảo, không điều phối. Webcam laptop/IndexedDB cũ đã được gỡ.
 
-Ảnh lưu bằng IndexedDB **chỉ trên trình duyệt/máy này**, tồn tại sau reload nhưng không gửi server/MQTT hoặc chia sẻ với nhân viên trên máy khác. Mỗi ticket giữ ảnh mới nhất, tối đa20 ảnh; chụp thêm tự loại ảnh cũ nhất. Reset demo chỉ reset server, không xóa kho ảnh; dùng nút xóa toàn bộ ảnh. Xóa dữ liệu website cũng xóa ảnh. Trang HTTPS hoặc localhost mới dùng được getUserMedia; mở bằng địa chỉ LAN HTTP có thể bị trình duyệt chặn.
+Thứ tự: trạng thái API/MQTT/Camera ĐT/Telegram và Reset → ba thiết bị → hàng đợi → nhân viên → bốn KPI → Phân tích & dự báo và Công cụ demo (gập). Font tiêu đề đã sửa để hiển thị dấu tiếng Việt. Token nằm trong Công cụ demo; reset vẫn mở hộp xác nhận và xóa ảnh server.
 
-Đây là webcam bên ngoài Wokwi. Nó hoạt động riêng với `vision/publisher.py`: không tự đếm người, không gửi reading vision và không xác nhận ARRIVED. Khi camera tắt/bị từ chối, queue vẫn hoạt động; khi API mất kết nối, chụp gắn ticket tạm khóa. Ảnh chỉ xuất hiện sau thao tác chụp rõ ràng. Chỉ chụp người đã đồng ý hoặc dùng vật mẫu khi demo.
-
-Kiểm thử: `node tools/webcam_smoke_test.js` từ root, cần dependencies trong tools và Chrome. Dùng fake media device của Chrome + state fixture đã ghi, **không phải xác nhận webcam vật lý**. Kết quả tại [webcam-browser-results](../evidence/webcam-browser-results.json).
+Ảnh bàn được chụp khi REQUEST, lưu cục bộ tại `node-red/data/photos/` (mặc định tối đa 50 ảnh, xóa khi reset demo), gửi vào Telegram nội bộ của nhóm và tùy chọn gửi tới Gemini. Gói Gemini miễn phí có thể dùng dữ liệu để cải thiện dịch vụ. Chỉ chụp thành viên đã đồng ý hoặc vật mẫu khi demo; đặt biển thông báo camera tại bàn. Luồng đếm người R18 giữ nguyên: chỉ gửi số người, không gửi/lưu ảnh.
 
 Application vanilla HTML/CSS/JS được Node-RED phục vụ tại `http://localhost:1880/`. Không dùng framework, CDN, font online hoặc dashboard plugin. Khởi chạy middleware theo [Node-RED README](../node-red/README.md); không mở `index.html` bằng `file://` vì REST API cần cùng origin.
 
@@ -34,6 +32,6 @@ Desktop mục tiêu 1366×768; responsive cho tablet/mobile. Điều hướng b�
 - Thẻ "Camera" cho khu A/B/C đọc `state.vision`: số người, thời gian đứng, tổng lượt khách. Camera không có tín hiệu hiển thị "Không có tín hiệu", không bao giờ hiển thị 0 khi `persons` là `null`. Khi `config.vision_enabled` là `false`, thẻ chuyển sang trạng thái tắt và có ghi chú. Middleware cũ không có `vision` thì hiển thị "Chưa có dữ liệu".
 - Huy hiệu trên ticket đọc `presence_verified`, `arrival_verified`, `cancel_reason`; giá trị `null` hoặc thiếu thì không hiển thị huy hiệu. Ticket tự hủy do camera được giữ trong hàng đợi 60 giây với trạng thái "Đã hủy", không có nút thao tác.
 - Cảnh báo `TICKET_ABANDONED`, `UNVERIFIED_REQUEST`, `ARRIVAL_UNVERIFIED`, `PROACTIVE_ASSIST` có nhãn tiếng Việt; loại khác hiển thị đúng mã gốc.
-- Camera chỉ gửi số người, không lưu hình. Dashboard không nhận hay hiển thị ảnh. Fetch có timeout 7 giây và không tạo request polling chồng nhau.
+- Luồng R18 chỉ gửi số người, không lưu hình; ảnh bàn R19 hiển thị riêng trong hàng đợi. Fetch có timeout 7 giây và không tạo request polling chồng nhau.
 
 Kiểm tra manual: API online/offline, tạo A ngắn + B dài, thay nhân viên, ACK→LED blue, DONE disabled trước ARRIVED, ARRIVED tại nút vật lý, DONE/CSAT, forecast virtual clock, reset. Kết quả kiểm tra thực tế ghi trong [TEST_RESULTS](../docs/TEST_RESULTS.md).

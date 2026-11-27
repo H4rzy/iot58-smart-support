@@ -4,15 +4,15 @@
 
 **Chạy middleware cho web Wokwi:** `npm --prefix node-red start` từ root nếu server chưa chạy; mở Dashboard1880, editor1880/red và project Wokwi của nhóm. `tools/start_demo.ps1`/`-Auto` là công cụ diễn tập publisher riêng, không chạy cùng lượt nút Wokwi. [Hướng dẫn chi tiết](docs/HUONG_DAN_DEMO.md).
 
-**Webcam Dashboard (2026-10-31):** bật webcam laptop, chọn ticket và chụp ảnh kèm ticket trực tiếp trên Dashboard. Ảnh lưu cục bộ trong trình duyệt, có tải/xóa; camera tắt mặc định và không ảnh hưởng queue. Đây là camera ngoài Wokwi, riêng với luồng đếm người. [Hướng dẫn webcam](application/README.md).
+**Ảnh bàn hỗ trợ (R19, 2026-11-28):** REQUEST → camera điện thoại Android/IP Webcam → ảnh gắn ticket và Telegram có NHẬN; Gemini nhận xét tùy chọn. Dashboard ưu tiên hàng đợi, xem ảnh lớn/chụp lại, gập Phân tích và Công cụ demo. [Hướng dẫn Dashboard](application/README.md).
 
 **HUIT · Internet of Things · Đề tài 58.** Tạo hàng đợi yêu cầu hỗ trợ tại cửa hàng và đo thời gian phản hồi thực khi nhân viên đến nơi.
 
-Đã kiểm thử:95 unit/runtime/mock tests (gồm 46 vision),6 MQTT scenarios (gồm vision), Dashboard trên Chrome, firmware compile/14 gesture cases và Wokwi browser E2E/offline-reboot. [Kết quả và bằng chứng thật](docs/TEST_RESULTS.md); Telegram live chờ token, hardware thật optional.
+Đã kiểm thử: **138/138** unit/runtime/mock tests, 7 MQTT scenarios cục bộ (gồm vision/photo), browser checks và ảnh/NHẬN Telegram + Gemini thật với REQUEST từ script. Wokwi E2E cũ được ghi riêng; chưa xác minh nút Wokwi cho tính năng ảnh. [Kết quả thực tế](docs/TEST_RESULTS.md).
 
 Bối cảnh: cửa hàng điện thoại / điện máy khoảng 200 m², khu A — iPhone, B — Android, C — Phụ kiện. Mỗi điểm thực chỉ cần ESP32-C3, một nút và một RGB/WS2812. Node-RED quản lý global queue, dynamic priority, staff dispatch, SLA, adaptive AHT/ETA và forecast staffing. ACK/DONE thuộc Dashboard hoặc Telegram; nhấn nút sau ACK xác nhận **ARRIVED**.
 
-**Camera đếm người (tùy chọn, R18).** Camera chỉ gửi số người theo khu A/B/C qua MQTT, không gửi và không lưu ảnh. Middleware dùng tín hiệu này để tự hủy ticket khi khách bỏ đi, gắn cờ khi REQUEST hoặc ARRIVED không khớp camera, và cảnh báo khách đứng chờ không có ticket. Camera im quá `VISION_STALE_SECONDS` thì các luật tắt và nút bấm chạy như cũ. Demo dùng **webcam laptop** thay cho ESP32-S3; chưa có camera ESP32-S3 thật. Chi tiết và cách chạy publisher: [vision/README.md](vision/README.md).
+**Camera đếm người (tùy chọn, R18).** Camera chỉ gửi số người theo khu A/B/C qua MQTT, không gửi và không lưu ảnh. Middleware dùng tín hiệu này để tự hủy ticket khi khách bỏ đi, gắn cờ khi REQUEST hoặc ARRIVED không khớp camera, và cảnh báo khách đứng chờ không có ticket. Camera im quá `VISION_STALE_SECONDS` thì các luật tắt và nút bấm chạy như cũ. Chưa có camera ESP32-S3 thật; luồng này độc lập với ảnh bàn R19. Chi tiết và cách chạy publisher: [vision/README.md](vision/README.md).
 
 ```mermaid
 flowchart LR
@@ -94,4 +94,8 @@ V1 và DOCX/PPTX gốc được giữ tại [legacy](legacy/README.md). Tài li�
 - [Test results](docs/TEST_RESULTS.md), [Acceptance AC01–61](docs/ACCEPTANCE_MATRIX.md), [Vision](vision/README.md), [Rubric traceability](docs/RUBRIC_TRACEABILITY.md), [Deliverables](docs/DELIVERABLE_CHECKLIST.md).
 - [Report](docs/REPORT_FINAL.md), [Slides](docs/SLIDES_FINAL_CONTENT.md), [Presentation script](docs/PRESENTATION_SCRIPT_FINAL.md), [Viva Q&A](docs/VIVA_QA.md), [Course mapping](docs/COURSE_OUTLINE_MAPPING.md).
 
-**Dữ liệu lịch sử là dữ liệu giả lập để chứng minh thuật toán, không phải dữ liệu thực tế.** KPI phiên đo event đang chạy. Telegram live cần token/chat ID của nhóm. Wokwi/browser/hardware có trạng thái kiểm chứng riêng trong TEST_RESULTS; không suy PASS simulation từ unit test. Implementation được ánh xạ vào rubric, không bảo đảm 100/100.
+**Dữ liệu lịch sử là dữ liệu giả lập để chứng minh thuật toán, không phải dữ liệu thực tế.** KPI phiên đo event đang chạy. Telegram ảnh/NHẬN đã kiểm chứng với REQUEST từ script ngày 2026-11-28. Wokwi/browser/hardware có trạng thái kiểm chứng riêng trong TEST_RESULTS; không suy PASS simulation từ unit test. Implementation được ánh xạ vào rubric, không bảo đảm 100/100.
+
+Ảnh bàn được chụp khi REQUEST, lưu cục bộ tại `node-red/data/photos/` (mặc định tối đa 50 ảnh, xóa khi reset demo), gửi vào Telegram nội bộ của nhóm và tùy chọn gửi tới Gemini. Gói Gemini miễn phí có thể dùng dữ liệu để cải thiện dịch vụ. Chỉ chụp thành viên đã đồng ý hoặc vật mẫu khi demo; đặt biển thông báo camera tại bàn. Luồng đếm người R18 giữ nguyên: chỉ gửi số người, không gửi/lưu ảnh.
+
+Cấu hình IP Webcam/Telegram/Gemini: [Hướng dẫn lấy key](docs/HUONG_DAN_LAY_KEY.txt).

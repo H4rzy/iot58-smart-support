@@ -24,6 +24,7 @@ Mục tiêu: tạo hàng đợi yêu cầu hỗ trợ tại cửa hàng và đo 
 | R16 | Persistent context + snapshot; audit append-only; không commit secrets | Settings, runtime, SECURITY |
 | R17 | Test, reset deterministic, demo, rubric, evidence và báo cáo | `test/`, `tools/`, `docs/` |
 | R18 | Vision (tùy chọn): camera chỉ gửi số người theo khu A/B/C qua MQTT, không gửi và không lưu ảnh; middleware dùng để tự hủy ticket khi khách bỏ đi, gắn cờ xác minh REQUEST và ARRIVED, cảnh báo khách chờ không có ticket; fail-open khi camera im | `node-red/lib/vision.js`, `ticket-engine.js`, `vision/` |
+| R19 | Camera điện thoại chụp bàn khi khách bấm REQUEST, lưu ảnh gắn ticket và gửi Telegram có NHẬN; Gemini nhận xét tùy chọn; lỗi ảnh không chặn ticket/receipt | `phone-camera.js`, `photo-store.js`, `gemini.js`, `runtime.js`, Dashboard |
 
 ## Các điểm đã chốt từ V1 sang V2
 
@@ -32,11 +33,13 @@ Mục tiêu: tạo hàng đợi yêu cầu hỗ trợ tại cửa hàng và đo 
 - Trong simulation, một ESP32 được sử dụng để mô phỏng ba logical customer-point nhằm demo hàng đợi trên một project Wokwi. Khi triển khai thật, mỗi điểm gọi là một ESP32-C3 độc lập.
 - Firmware PubSubClient publish QoS 0. FIFO chỉ xóa event sau receipt từ server; replay giữ msg_id, server dedup. Không tuyên bố firmware publish QoS 1.
 - KPI Dashboard lấy ticket live của phiên; không trộn lịch sử giả lập thành kết quả kinh doanh thực.
-- Level 3 dựa trên EWMA và thống kê lịch sử. Không có ML model, không gọi hệ thống là AI.
+- Level 3 dựa trên EWMA và thống kê lịch sử. Gemini tùy chọn chỉ nhận xét ảnh; không tham gia thuật toán điều phối.
 - Simulation là điều kiện nghiệm thu cơ bản. Hardware thật chỉ bonus +5.
-- Camera (R18) là cảm biến có mặt tùy chọn, đã tích hợp vào middleware và có unit test cho luật. Demo bằng webcam laptop chỉ là phương án thay thế cho camera ESP32-S3; chưa có camera ESP32-S3 thật và chưa chạy kịch bản vision trên Wokwi. Camera không thay nút bấm: tắt camera hoặc camera mất tín hiệu thì hệ thống chạy như trước.
+- Camera (R18) là cảm biến có mặt tùy chọn, đã tích hợp vào middleware và có unit test cho luật. Chưa có camera ESP32-S3 thật; không đồng nhất luồng R18 với ảnh bàn R19. Camera không thay nút bấm: tắt camera hoặc camera mất tín hiệu thì hệ thống chạy như trước.
 - Telegram chưa có token thì DISABLED; Dashboard vẫn hoạt động đầy đủ.
 
 Ngưỡng mặc định: normal ACK 30s / L1 60s / L2 90s; demo ACK 8s / L1 15s / L2 25s. Response SLA KPI mặc định 120s, cấu hình riêng, không đồng nhất với timeout ACK hoặc escalation.
 
 Kiểm chứng AC01–AC61 tại [ACCEPTANCE_MATRIX](ACCEPTANCE_MATRIX.md). Những bước cần browser Wokwi / phần cứng thật phải ghi MANUAL nếu chưa kiểm thử, không suy ra PASS từ việc đọc source.
+
+Ảnh bàn được chụp khi REQUEST, lưu cục bộ tại `node-red/data/photos/` (mặc định tối đa 50 ảnh, xóa khi reset demo), gửi vào Telegram nội bộ của nhóm và tùy chọn gửi tới Gemini. Gói Gemini miễn phí có thể dùng dữ liệu để cải thiện dịch vụ. Chỉ chụp thành viên đã đồng ý hoặc vật mẫu khi demo; đặt biển thông báo camera tại bàn. Luồng đếm người R18 giữ nguyên: chỉ gửi số người, không gửi/lưu ảnh.

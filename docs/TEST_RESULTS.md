@@ -1,6 +1,23 @@
 # Kết quả kiểm thử thực tế
 
-## Bổ sung webcam Dashboard — 2026-10-31
+## Camera điện thoại, Telegram và Gemini — 2026-11-28
+
+Kết quả do điều phối viên chạy và xác nhận; tách khỏi bằng chứng Wokwi các mốc trước.
+
+| Kiểm tra | Kết quả / phạm vi |
+|---|---|
+| `npm --prefix node-red test` | **138/138 PASS**, 0 fail |
+| MQTT cục bộ + `tools/fake_phone_camera.js` | **7 scenarios PASS**: priority_demo, duplicate_demo, escalation_demo, spam_demo, abnormal_demo, vision, photo |
+| `tools/browser_smoke_test.js` | Các checks PASS; Dashboard có ảnh nhỏ, dialog xem lớn và nút chụp lại |
+| Android/IP Webcam + Telegram + Gemini thật | REQUEST do **script** phát lên broker public; ảnh chụp khoảng **1,2 giây**, nhận xét khoảng **4 giây** với `gemini-3.5-flash-lite`: “Bàn trống, không có người.”; không có người trong khung hình |
+| NHẬN Telegram thật | Người dùng bấm NHẬN → ticket **ACKNOWLEDGED (NV02)** |
+| Nút Wokwi với tính năng ảnh | **CHƯA XÁC MINH**; không suy ra từ script MQTT hoặc E2E Wokwi cũ |
+| Ảnh có người thật | **CHƯA XÁC MINH** |
+| Chụp lại bằng điện thoại thật | **CHƯA XÁC MINH**; không suy ra từ fake camera/browser |
+
+Font tiêu đề đã đổi để hiển thị dấu tiếng Việt. Webcam laptop/IndexedDB cũ đã được gỡ; kết quả lịch sử của nó được giữ bên dưới, không còn là tính năng hiện hành. Ảnh bàn lưu cục bộ có giới hạn (mặc định 50), reset xóa ảnh server; gửi Telegram nội bộ và Gemini tùy chọn, không nhận diện danh tính, không thay thuật toán điều phối. Gemini miễn phí có thể dùng dữ liệu để cải thiện dịch vụ; demo chỉ dùng thành viên đồng ý hoặc vật mẫu.
+
+## Lịch sử webcam Dashboard — 2026-10-31 (đã thay bằng camera điện thoại)
 
 - `npm test` chạy lại:95/95 PASS,0 fail/skip, gồm vision modules hiện có.
 - `node tools/webcam_smoke_test.js`: Chrome/Playwright dùng fake media device và recorded API-state fixture; kiểm tra camera tắt mặc định, bật/chụp JPEG gắn ticket/IndexedDB, stop giải phóng track, reload giữ ảnh và camera tắt, xóa ảnh, giới hạn20/replace/evict/clear, mobile390px, offline API khóa capture và denied permission có retry. Không phát sinh JavaScript pageerror.
@@ -8,6 +25,8 @@
 - Live Node-RED Dashboard trên Chrome: API connected, camera.js HTTP200, webcam controls có mặt, capture tắt mặc định, không JS fatal; không gọi webcam vật lý. Static audit10 checks PASS.
 - Chưa chạy webcam vật lý hoặc E2E camera với Wokwi trong lần bổ sung này; ảnh không gửi server, không xác nhận ARRIVED và không đưa vào thuật toán vision.
 - Kết quả riêng: [webcam-browser-results.json](../evidence/webcam-browser-results.json). Các kết quả bên dưới giữ nguyên mốc kiểm thử gốc, không suy test mới thành Wokwi/Telegram live.
+
+Các kết quả bên dưới là lịch sử, không mô tả trạng thái bản mới.
 
 Ngày kiểm thử: 2026-10-09/10 (Asia/Saigon). Windows PowerShell, Node 24.13.0, npm 11.4.2, Python 3.11.9, Chrome và Node-RED 4.1.16. Không tạo screenshot, test hoặc kết quả kinh doanh giả. Đối chiếu [ACCEPTANCE_MATRIX](ACCEPTANCE_MATRIX.md) trước nghiệm thu.
 

@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-11T17:23:30.830Z",
+  "mode": "all",
+  "source": "Actual Node-RED REST and MQTT; XSS fixture only in security test",
+  "checks": [
+    "real API renders 9 KPIs / 3 staff / 3 devices / 3 forecast zones, desktop1366 no page overflow",
+    "mobile390 has no page overflow; queue scroll stays inside table",
+    "API offline displays stale-state warning and disables mutations",
+    "untrusted staff and alert HTML renders literal text without script execution",
+    "newest-first alert input displays latest10 in descending timestamp order, excluding oldest",
+    "real MQTT A/B events render two-ticket global queue with PAYMENT first",
+    "UI staff availability triggers dispatch; UI ACK publishes real MQTT downlink; DONE disabled before ARRIVED",
+    "MQTT ARRIVED enables UI DONE; resolved ticket leaves active queue",
+    "CSAT metrics, UI clock set60/pause and DEMO mode toggle update real API",
+    "confirmed UI reset clears tickets and sends READY state; history preserved",
+    "zero JavaScript fatal errors"
+  ],
+  "errors": []
+}

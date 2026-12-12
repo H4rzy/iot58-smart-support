@@ -1,5 +1,7 @@
 # Máy lấy số / gọi nhân viên hỗ trợ thông minh
 
+**Bộ báo cáo cập nhật 12/12/2026:** [Word/PDF có ảnh Wokwi và Node-RED, slide 15 trang, kịch bản và hướng dẫn demo](docs/bao-cao/README.md). Camera điện thoại đã thử thành công qua USB forward. Xem giới hạn bằng chứng Wokwi và cấu hình camera trong trang tài liệu này.
+
 **Demo trên web Wokwi trong5 phút:** [Kịch bản có lời thoại và Node-RED](docs/DEMO_SCRIPT_FINAL.md) · [Thẻ thao tác theo phút](docs/QUICK_DEMO.md). Nút A/B/C và slider CAM thao tác trên mạch; ACK/DONE trên Dashboard. Webcam laptop và publisher là công cụ riêng để Q&A/kiểm thử, không dùng thay input Wokwi trong lượt chính.
 
 **Chạy middleware cho web Wokwi:** `npm --prefix node-red start` từ root nếu server chưa chạy; mở Dashboard1880, editor1880/red và project Wokwi của nhóm. `tools/start_demo.ps1`/`-Auto` là công cụ diễn tập publisher riêng, không chạy cùng lượt nút Wokwi. [Hướng dẫn chi tiết](docs/HUONG_DAN_DEMO.md).

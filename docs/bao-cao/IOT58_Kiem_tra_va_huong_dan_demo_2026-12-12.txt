@@ -1,0 +1,56 @@
+KIỂM TRA VÀ HƯỚNG DẪN DEMO IOT58 — 12/12/2026
+
+MỞ TRÊN MÁY TÍNH
+Dashboard: http://localhost:1880/
+Node-RED: http://localhost:1880/red/
+Hai trang đã được kiểm tra HTTP 200. Công cụ chưa được cấp quyền điều khiển Opera, nên người dùng cần tự mở link.
+
+CHẾ ĐỘ ĐANG DÙNG
+- Node-RED và Dashboard chạy thật trên máy, cổng 1880.
+- MQTT dùng broker.emqx.io, đã kết nối.
+- Camera dùng công cụ ảnh mẫu tools/fake_phone_camera.js, cổng 8099.
+- PHONE_CAMERA_URL trong node-red/.env đã đổi sang http://127.0.0.1:8099/shot.jpg.
+- Telegram dùng bot thật @iot58_n20_support_bot. Có thể dùng Telegram trên iPhone.
+- Gemini dùng dịch vụ thật để mô tả ảnh mẫu. Không coi kết quả này là bằng chứng nhận dạng người từ camera thật.
+- Bản sao cấu hình trước khi đổi camera nằm riêng trong thư mục work của chat. Không gửi file cấu hình vì có thông tin bí mật.
+
+KẾT QUẢ ĐÃ KIỂM TRA
+1. npm --prefix node-red test: 138/138 đạt.
+2. python -I wokwi-demo/test_gestures.py: 14 kiểm tra đạt.
+3. python -I tools/repository_audit.py: 10 kiểm tra đạt.
+4. MQTT: 7 kịch bản đạt, gồm ưu tiên, trùng tin, chuyển cấp, spam, bất thường, hiện diện và ảnh.
+5. Giao diện: 11 kiểm tra đạt, gồm máy tính, điện thoại, mất API, an toàn hiển thị, hàng đợi, ACK, ARRIVED, DONE, CSAT và reset.
+6. Firmware ESP32: PlatformIO build SUCCESS. RAM 95.056/327.680 byte (29,0%). Flash 873.049/1.310.720 byte (66,6%). Đây là dung lượng bản dựng, không phải đo RAM lúc vận hành.
+7. Bot Telegram: getMe và getChat thành công. Ticket T20261211-0059 lấy ảnh thành công, nhận mô tả Gemini, đã chuyển ACKNOWLEDGED. Sau đó script gửi STAFF_ARRIVED qua MQTT, ticket chuyển ARRIVED.
+8. Kiểm tra final_acceptance_check.py chưa đạt: mã băm firmware hiện tại khác bằng chứng Wokwi cũ. Chưa có bằng chứng chạy Wokwi đầy đủ mới. Không sửa bằng chứng cũ để làm kết quả trông như đạt.
+9. Đã xác nhận người dùng bấm XONG trên Telegram: ticket T20261211-0059 chuyển RESOLVED, lúc 00:29:00 ngày 12/12/2026 giờ Việt Nam. MQTT vẫn kết nối, Telegram không báo lỗi, bộ đếm hoàn tất là 1. B01 đã trở lại READY. Chưa có đánh giá CSAT trong lượt này vì đã hết cửa sổ 15 giây. DONE và CSAT đã đạt trong bài kiểm tra tự động tách riêng.
+
+KHỞI ĐỘNG LẠI NẾU TẮT MÁY
+Mở hai terminal tại C:\Users\PC\Desktop\IOT.
+Terminal 1: node tools/fake_phone_camera.js
+Terminal 2: npm --prefix node-red start
+Giữ cả hai terminal chạy. Mở Dashboard và Node-RED theo link phía trên.
+Nếu dịch vụ đã chạy thì dùng dịch vụ hiện tại, không chạy thêm bản trùng cổng.
+
+DEMO NGẮN DỄ NÓI
+1. Giới thiệu Dashboard: “Đây là nơi xem yêu cầu khách, nhân viên và kết quả phục vụ.”
+2. Mở Node-RED tab 01 MQTT INGEST, chỉ Customer uplink → Validate + dedup + engine ingress: “Thiết bị gửi một tin MQTT. Node-RED kiểm tra tin rồi chuyển cho phần xử lý.”
+3. Chỉ tab 03 PRIORITY QUEUE và 04 STAFF DISPATCH: “Hệ thống xếp hàng và chọn nhân viên đang rảnh.”
+4. Nếu chưa dùng Wokwi, chạy node tools/run_demo.js từ thư mục project. Lệnh này xóa trạng thái demo cũ, tạo A tư vấn và B thanh toán qua MQTT, đặt nhân viên bận. Nó giả lập thao tác thiết bị.
+5. Chỉ hàng đợi: “B cần thanh toán nên được ưu tiên hơn A.” Đổi NV02 sang AVAILABLE trên Dashboard để nhận bàn B.
+6. Trên iPhone, mở tin Telegram đúng mã ticket B mới nhất, xem ảnh và bấm NHẬN. “Nhân viên nhận việc ở đây. Bot gửi câu trả lời về Node-RED.”
+7. Chỉ tab 08 TELEGRAM: Telegram poll 2s → Poll HTTPS callbacks. Chỉ tab 06 DEVICE DOWNLINK: All command outputs → Drain device commands + notify → MQTT downlink / summaries. “Node-RED đọc nút bấm, cập nhật trạng thái và gửi lệnh về thiết bị.”
+8. Khi trạng thái đã ACKNOWLEDGED, chạy node tools/run_demo.js --arrived B01. “Tôi đang giả lập nhân viên tới bàn bằng tin MQTT.” Nếu dùng Wokwi thì thực hiện thao tác đến bàn đúng phần kịch bản PDF thay cho lệnh này.
+9. Ticket chuyển ARRIVED. Telegram có tin mới với nút XONG. Bấm XONG ở tin mới này. “Nhân viên đã phục vụ xong nên đóng yêu cầu.”
+10. Trong 15 giây sau khi XONG, chạy node tools/run_demo.js --csat B01 để giả lập khách hài lòng. Chỉ kết quả CSAT và thời gian phản hồi trên Dashboard.
+11. Khi demo dự báo, dùng điều khiển đồng hồ trên Dashboard, đặt ngày 09/10/2026 lúc 17:45, tạm dừng để dễ giải thích. “Phần dự báo dùng dữ liệu lịch sử giả lập để minh họa cách tính nhu cầu nhân viên.”
+
+CÁCH NÓI VỀ CAMERA
+“Hôm nay tôi dùng ảnh mẫu do máy tính cung cấp. Project vẫn thực hiện các bước lấy JPEG, gửi ảnh lên Telegram và nhờ Gemini mô tả ảnh. Khi có camera thật, thay địa chỉ chụp ảnh trong cấu hình.”
+
+LƯU Ý KHI THAO TÁC
+- Luôn nhìn đúng mã ticket mới nhất. Nút của ticket cũ có thể không còn dùng được.
+- NHẬN là nhận việc. ARRIVED là nhân viên đã tới bàn. XONG chỉ dùng sau ARRIVED.
+- Chế độ demo có mốc chờ ngắn 8/15/25 giây. Chậm bấm NHẬN có thể xuất hiện cảnh báo chuyển cấp.
+- Telegram, Gemini và broker công cộng cần Internet. Kiểm tra health trước buổi báo cáo: http://localhost:1880/api/iot58/health.
+- Cần thử lại Wokwi với firmware hiện tại trước khi tuyên bố đã kiểm thử đầy đủ phần thiết bị mô phỏng.
